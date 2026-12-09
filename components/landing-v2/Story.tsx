@@ -1,12 +1,13 @@
 'use client'
 
 import Image from 'next/image'
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { MODELS } from '@/lib/adapters/capabilities'
 import { DEFAULT_PRICING, formatEur } from '@/lib/atelier/cost'
 import { landingV2Fr as t } from '@/lib/i18n/landing-v2-fr'
 import { ALL_MODELS, COMPARE_MODEL, IMAGE_H, IMAGE_W, imageSrc, SCENE_MODEL } from '@/lib/landing/content'
 import type { WallCase } from '@/lib/landing/v2'
+import { createWallGl, type Rgb, type WallGl } from '@/lib/landing/wall-gl'
 import type { AdapterId } from '@/lib/types'
 import Compare from './Compare'
 import KeyLinks from './KeyLinks'
@@ -23,6 +24,17 @@ interface StoryProps {
 }
 
 const two = (n: number) => String(n).padStart(2, '0')
+const PITCH = [
+  ...t.pitch.lead.split(' ').map((text) => ({ text, strong: true })),
+  ...t.pitch.rest.split(' ').map((text) => ({ text, strong: false })),
+]
+
+/** `rgb(237, 235, 229)` calculé par le navigateur, en composantes de 0 à 1. */
+function cssRgb(value: string): Rgb {
+  const [r = 0, g = 0, b = 0] = (value.match(/[\d.]+/g) ?? []).map(Number)
+  return [r / 255, g / 255, b / 255]
+}
+
 const TOTAL = formatEur(ALL_MODELS.reduce((sum, id) => sum + DEFAULT_PRICING[id], 0))
 
 interface TileProps {
@@ -31,10 +43,12 @@ interface TileProps {
   /** `false` au premier rendu : l'image est là sans JS, le dévoilement est en CSS. */
   wait: boolean
   preload: boolean
+  /** L'image est chargée : le moteur WebGL, s'il tourne, en fait sa texture. */
+  onReady: (img: HTMLImageElement) => void
 }
 
 /** Après un changement de prompt, l'image ne se dévoile qu'une fois chargée : jamais de hachures qui sautent. */
-function Tile({ src, alt, wait, preload }: TileProps) {
+function Tile({ src, alt, wait, preload, onReady }: TileProps) {
   const [ready, setReady] = useState(!wait)
   return (
     <span className="shot" data-ready={ready}>
@@ -47,9 +61,16 @@ function Tile({ src, alt, wait, preload }: TileProps) {
         // Une image masquée par `clip-path` et paresseuse ne se charge jamais : le mur est au premier écran, on charge.
         loading={preload ? undefined : 'eager'}
         alt={alt}
-        onLoad={() => setReady(true)}
+        onLoad={(e) => {
+          setReady(true)
+          onReady(e.currentTarget)
+        }}
         ref={(img) => {
-          if (img?.complete) setReady(true)
+          // Image déjà en cache : `onLoad` ne viendra pas.
+          if (img?.complete && img.naturalWidth) {
+            setReady(true)
+            onReady(img)
+          }
         }}
       />
     </span>
@@ -62,6 +83,58 @@ export default function Story({ cases, repo, children, after }: StoryProps) {
   const [changed, setChanged] = useState(false)
   const [pair, setPair] = useState<Pair>([SCENE_MODEL, COMPARE_MODEL])
   const current = cases[index]
+  const wallRef = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const glRef = useRef<WallGl | null>(null)
+  const [gl, setGl] = useState(false)
+
+  // Le mur en WebGL : absent en mouvement réduit ou sans WebGL2, la page garde alors son dévoilement en CSS.
+  useEffect(() => {
+    const wall = wallRef.current
+    const canvas = canvasRef.current
+    if (!wall || !canvas || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let engine: WallGl | null = null
+    let cancelled = false
+    const style = getComputedStyle(wall)
+    const fontFamily = style.getPropertyValue('--font-mono') || 'monospace'
+    // La rampe se dessine en JetBrains Mono : on attend la fonte avant de bâtir l'atlas.
+    document.fonts
+      .load(`800 48px ${fontFamily}`)
+      .catch(() => [])
+      .then(() => {
+        if (cancelled) return
+        try {
+          engine = createWallGl(canvas, () => [...wall.querySelectorAll<HTMLElement>('.shot')], {
+            ink: cssRgb(style.color),
+            bg: cssRgb(style.backgroundColor),
+            fontFamily,
+          })
+        } catch (error) {
+          console.error('[landing] mur WebGL indisponible, repli sur le dévoilement CSS', error)
+        }
+        if (!engine) return
+        glRef.current = engine
+        setGl(true)
+        wall.querySelectorAll<HTMLImageElement>('.shot img').forEach((img, i) => {
+          if (img.complete && img.naturalWidth) engine?.setImage(i, img)
+        })
+      })
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return
+      const box = wall.getBoundingClientRect()
+      glRef.current?.pointer({ x: e.clientX - box.left, y: e.clientY - box.top })
+    }
+    const leave = () => glRef.current?.pointer(null)
+    wall.addEventListener('pointermove', move)
+    wall.addEventListener('pointerleave', leave)
+    return () => {
+      cancelled = true
+      wall.removeEventListener('pointermove', move)
+      wall.removeEventListener('pointerleave', leave)
+      engine?.destroy()
+      glRef.current = null
+    }
+  }, [])
 
   // La sélection décide, comme dans l'app : la plus ancienne des deux images cochées cède sa place.
   const pick = (id: AdapterId) => setPair((p) => (p.includes(id) ? p : [p[1], id]))
@@ -141,6 +214,7 @@ export default function Story({ cases, repo, children, after }: StoryProps) {
               </fieldset>
             </div>
 
+            <div className="wall-wrap" ref={wallRef} data-gl={gl}>
             <ul className="wall" aria-label={t.hero.wall} data-changed={changed}>
               {ALL_MODELS.map((id, i) => {
                 const side = pair.indexOf(id)
@@ -153,6 +227,7 @@ export default function Story({ cases, repo, children, after }: StoryProps) {
                         alt={`${t.hero.by} ${MODELS[id].name}`}
                         wait={changed}
                         preload={!changed && i < 4}
+                        onReady={(img) => glRef.current?.setImage(i, img)}
                       />
                       {side >= 0 && <span className="side mono">{side === 0 ? t.hero.left : t.hero.right}</span>}
                     </button>
@@ -165,6 +240,8 @@ export default function Story({ cases, repo, children, after }: StoryProps) {
                 )
               })}
             </ul>
+            <canvas className="wall-gl" ref={canvasRef} aria-hidden="true" />
+            </div>
             <div className="wall-foot">
               <p className="meta">{t.hero.total(TOTAL)}</p>
               <p className="meta pick-hint">
@@ -179,8 +256,13 @@ export default function Story({ cases, repo, children, after }: StoryProps) {
 
         <section className="pitch" aria-label={t.hero.eyebrow}>
           <p className="grid">
-            <span data-rise>
-              <b>{t.pitch.lead}</b> {t.pitch.rest}
+            <span className="words">
+              {/* Chaque mot s'encre à son tour au défilement (CSS seul) ; le texte reste un seul paragraphe lisible. */}
+              {PITCH.map((word, i) => (
+                <span key={i} className={word.strong ? 'w strong' : 'w'} style={{ '--w': i / PITCH.length } as CSSProperties}>
+                  {word.text}{' '}
+                </span>
+              ))}
             </span>
           </p>
         </section>

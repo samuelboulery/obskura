@@ -2,7 +2,7 @@ import Image from 'next/image'
 import { MODELS } from '@/lib/adapters/capabilities'
 import { landingFr } from '@/lib/i18n/landing-fr'
 import { landingV2Fr as t } from '@/lib/i18n/landing-v2-fr'
-import { ALL_MODELS, IMAGE_H, IMAGE_W, imageSrc, LANDING_PROMPTS } from '@/lib/landing/content'
+import { ALL_MODELS, IMAGE_H, IMAGE_W, imageSrc, LANDING_PROMPTS, SCENE_MODEL } from '@/lib/landing/content'
 import { wallCases } from '@/lib/landing/v2'
 import KeyLinks from './KeyLinks'
 import Story from './Story'
@@ -13,6 +13,14 @@ const INSTALL = `git clone ${REPO}.git
 cd obskura
 pnpm install
 pnpm dev`
+
+/**
+ * Le mot géant du pied est une fenêtre sur les images : une sortie par prompt,
+ * servie par l'optimiseur d'images en 640 px.
+ */
+const GIANT_IMAGES = LANDING_PROMPTS.map(
+  (p) => `url("/_next/image?url=${encodeURIComponent(imageSrc(p.slug, SCENE_MODEL))}&w=640&q=75")`
+).join(', ')
 
 const two = (n: number) => String(n).padStart(2, '0')
 
@@ -45,7 +53,7 @@ export default function LandingV2() {
             <p className="meta">{t.hero.reassure}</p>
           </div>
         </div>
-        <p className="giant" aria-hidden="true">
+        <p className="giant" aria-hidden="true" style={{ backgroundImage: GIANT_IMAGES }}>
           Obskura
         </p>
         <p className="colophon meta grid">

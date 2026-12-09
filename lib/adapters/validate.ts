@@ -139,7 +139,7 @@ function params(value: unknown, adapterId: AdapterId): GenerationParams {
 
   return {
     aspectRatio: oneOf(p.aspectRatio, ASPECT_RATIOS, 'params.aspectRatio'),
-    // Bornée par le modèle : 6K et 8K n'existent que chez GPT Image 2.5.
+    // Bornée par le modèle : 6K n'existe que chez GPT Image 2.5 et 2.6, 8K aussi chez Nano Banana 3.
     resolution: oneOf(p.resolution, resolutionsOf(adapterId), 'params.resolution'),
     batch: oneOf(p.batch, BATCHES, 'params.batch'),
     seed: (seed as number | null) ?? null,

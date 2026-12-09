@@ -3,7 +3,16 @@ import { ADAPTERS, ignoredParams } from '@/lib/adapters/capabilities'
 import { buildPayload } from '@/lib/adapters/payload'
 import { formatJson, highlightLines } from '@/lib/landing/format'
 import { rampIndex, RAMP } from '@/lib/landing/glyphs'
-import { LANDING_PROMPTS } from '@/lib/landing/content'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import {
+  COMPARE_MODEL,
+  hasImage,
+  imageSrc,
+  LANDING_IMAGES,
+  LANDING_PROMPTS,
+  SCENE_MODEL,
+} from '@/lib/landing/content'
 import { landingCases, landingRequest } from '@/lib/landing/requests'
 import { frameState, gridK, statusOf, stepOf } from '@/lib/landing/timeline'
 
@@ -45,13 +54,19 @@ describe('corps affichés par la landing', () => {
     expect(gpt.map((s) => s.label)).toContain('seed')
   })
 
-  test("l'écart Sunburst / Nano marque la seed ignorée côté OpenAI", () => {
+  test("l'écart GPT Image 2.6 Sunburst / Nano Banana 3 : aucun des deux ne lit la seed", () => {
     const seed = cases[0].diff.find((row) => row.label === 'seed')
-    expect(seed).toEqual({ label: 'seed', a: null, b: String(LANDING_PROMPTS[0].seed) })
+    expect(seed).toEqual({ label: 'seed', a: null, b: null })
+  })
+
+  test('chaque modèle reçoit la graine de sa propre sortie', () => {
+    const cuisine = LANDING_PROMPTS.find((p) => p.slug === 'cuisine')!
+    expect(landingRequest(cuisine, 'nano-banana-2').params.seed).toBe(6794322)
+    expect(landingRequest(cuisine, 'nano-banana-2.1').params.seed).toBe(7843458)
   })
 })
 
-test('la fiche de la scène décrit ce que reçoit GPT Image 2.5 Sunburst', () => {
+test('la fiche de la scène décrit ce que reçoit GPT Image 2.6 Sunburst', () => {
   expect(landingCases()[0].format).toBe('1536x864 · medium')
 })
 
@@ -109,5 +124,21 @@ describe('rampe de luminance', () => {
     expect(RAMP[rampIndex(0)]).toBe(' ')
     expect(RAMP[rampIndex(1)]).toBe('@')
     expect(rampIndex(0.5)).toBeGreaterThan(rampIndex(0.2))
+  })
+})
+
+describe('images de la landing', () => {
+  test.each(LANDING_PROMPTS.flatMap((p) => LANDING_IMAGES[p.slug].map((id) => [p.slug, id] as const)))(
+    '%s · %s existe dans public/landing',
+    (slug, id) => {
+      expect(existsSync(join(process.cwd(), 'public', imageSrc(slug, id)))).toBe(true)
+    }
+  )
+
+  test('la scène et la comparaison ont une image pour chaque prompt', () => {
+    for (const p of LANDING_PROMPTS) {
+      expect(hasImage(p.slug, SCENE_MODEL)).toBe(true)
+      expect(hasImage(p.slug, COMPARE_MODEL)).toBe(true)
+    }
   })
 })

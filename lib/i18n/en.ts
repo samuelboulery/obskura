@@ -298,6 +298,7 @@ export const en: Dict = {
     close: 'close',
     none: 'No action',
     newSession: 'New session',
+    generateAll: 'Generate on every model',
     exportSelection: 'Export selection',
     varySelected: 'Vary selected image ×4',
     keysAndPrices: 'Keys and pricing',

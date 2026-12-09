@@ -171,18 +171,21 @@ export default function SettingsInspector({ atelier, onOpenKeys }: SettingsInspe
           />
         </Section>
 
-        {reads('fileFormat') && (
+        {/* Nano Banana 3 lit le fond transparent sans lire le type de fichier. */}
+        {(reads('fileFormat') || reads('transparent')) && (
           <Section label={t.settings.file}>
-            <Segmented<FileFormat>
-              label={t.settings.file}
-              options={[
-                { value: 'png', label: 'png' },
-                { value: 'jpeg', label: 'jpeg' },
-                { value: 'webp', label: 'webp' },
-              ]}
-              value={params.fileFormat}
-              onChange={(value) => set('fileFormat', value)}
-            />
+            {reads('fileFormat') && (
+              <Segmented<FileFormat>
+                label={t.settings.file}
+                options={[
+                  { value: 'png', label: 'png' },
+                  { value: 'jpeg', label: 'jpeg' },
+                  { value: 'webp', label: 'webp' },
+                ]}
+                value={params.fileFormat}
+                onChange={(value) => set('fileFormat', value)}
+              />
+            )}
             {params.fileFormat !== 'png' && reads('compression') && (
               <label className="flex items-center justify-between gap-3 text-12">
                 {t.settings.compression}

@@ -305,6 +305,7 @@ export const fr = {
     close: 'fermer',
     none: 'Aucune action',
     newSession: 'Nouvelle session',
+    generateAll: 'Générer sur tous les modèles',
     exportSelection: 'Exporter la sélection',
     varySelected: 'Varier l’image sélectionnée ×4',
     keysAndPrices: 'Clés et tarifs',

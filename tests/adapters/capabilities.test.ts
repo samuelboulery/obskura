@@ -98,6 +98,24 @@ describe('contrat : les capacités pilotent réellement le payload', () => {
   test('chaque modèle Google appelle son identifiant amont', () => {
     expect(buildPayload(request('nano-banana-2')).model).toBe('gemini-3.1-flash-image')
     expect(buildPayload(request('nano-banana-2.1')).model).toBe('gemini-nano-banana-2.1')
+    expect(buildPayload(request('nano-banana-3')).model).toBe('gemini-nano-banana-3')
+  })
+
+  test('nano-banana-3 n’envoie pas de graine, que l’API refuse', () => {
+    const corps = buildPayload(request('nano-banana-3')) as { config: Record<string, unknown> }
+
+    expect(corps.config.seed).toBeUndefined()
+    expect(corps.config.candidateCount).toBeDefined()
+  })
+
+  test('seul nano-banana-3 envoie le fond, en majuscules', () => {
+    const transparent = { transparent: true }
+    type Corps = { config: Record<string, Record<string, unknown>> }
+    const nb3 = buildPayload(request('nano-banana-3', transparent)) as Corps
+    const nb21 = buildPayload(request('nano-banana-2.1', transparent)) as Corps
+
+    expect(nb3.config.imageConfig.background).toBe('TRANSPARENT')
+    expect(nb21.config.imageConfig.background).toBeUndefined()
   })
 
   test('nano-banana-2 n’envoie ni type de fichier ni compression', () => {
@@ -163,6 +181,7 @@ describe('descripteurs de modèles', () => {
   test('les crans de résolution suivent le modèle', () => {
     expect(resolutionsOf('nano-banana-2')).toEqual(['1K', '2K', '4K'])
     expect(resolutionsOf('nano-banana-2.1')).toEqual(['1K', '2K', '4K'])
+    expect(resolutionsOf('nano-banana-3')).toEqual(['1K', '2K', '4K', '8K'])
     expect(resolutionsOf('gpt-image-2')).toEqual(['1K', '2K', '4K'])
     expect(resolutionsOf('gpt-image-2.5-flare')).toEqual(['1K', '2K', '4K', '6K', '8K'])
   })

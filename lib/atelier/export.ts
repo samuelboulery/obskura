@@ -31,11 +31,11 @@ export function downloadImage(item: GalleryItem) {
   download(base64ToBlob(item.result.imageBase64, item.result.mimeType), exportFileName(item, 0, 'original'))
 }
 
-/** `obskura-03-gen_ab12.jpg` : l'ordre de la sélection, puis l'identifiant court. */
+/** `obskura-03-nano-banana-3-gen_ab12.jpg` : l’ordre de la sélection, le modèle, puis l’identifiant court. */
 export function exportFileName(item: GalleryItem, index: number, format: ExportFormat): string {
   const mime = format === 'original' ? item.result.mimeType : `image/${format}`
   const extension = EXTENSIONS[mime] ?? 'png'
-  return `obskura-${String(index + 1).padStart(2, '0')}-${shortId(item)}.${extension}`
+  return `obskura-${String(index + 1).padStart(2, '0')}-${item.adapterId}-${shortId(item)}.${extension}`
 }
 
 /** De quoi refaire chaque image. Un aperçu seul y figure, sans fichier. */

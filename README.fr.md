@@ -32,7 +32,7 @@ Obskura fait l'inverse. **L'inspecteur affiche le corps réel de la requête**, 
 
 ## Fonctionnalités
 
-- **Quatre modèles, un prompt** — `nano-banana-2` (Gemini 3.1 Flash Image), `gpt-image-2`, `gpt-image-2.5-sunburst` et `gpt-image-2.5-flare`. La case *en parallèle* du menu Modèle lance un second modèle sur la même entrée ; les résultats arrivent en paire.
+- **Huit modèles, un prompt** — `nano-banana-3`, `nano-banana-2.1`, `nano-banana-2` (Gemini 3.1 Flash Image), `gpt-image-2`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-flare`, `gpt-image-2.6-sunburst` (par défaut) et `gpt-image-2.6-flare`. La case *en parallèle* du menu Modèle lance un second modèle sur la même entrée ; les résultats arrivent en paire.
 - **Un seul espace, piloté par la sélection** — rien de sélectionné : les réglages. Une image : sa fiche (prompt, réglages, palette, origine, *Reprendre*, *Varier ×4*, *Utiliser comme référence*). Deux : la comparaison et ses écarts. Davantage : l'export en original, PNG ou JPEG, avec un manifeste des réglages.
 - **Annuler plutôt que confirmer** — supprimer, garder une image d'une paire ou enrichir un prompt s'annule depuis la ligne d'état ou avec <kbd>⌘Z</kbd>.
 - **La clé demandée au bon moment** — générer sans clé affiche une carte sur la scène ; rien ne part, et la génération reprend dès la clé enregistrée.
@@ -80,8 +80,8 @@ Ouvrir <http://localhost:3000/app>, écrire un prompt, <kbd>⌘↵</kbd> : la sc
 
 | Modèle | Clé chez |
 |---|---|
-| `nano-banana-2` | [Google AI Studio](https://aistudio.google.com/apikey) |
-| `gpt-image-2` · `gpt-image-2.5-*` | [Plateforme OpenAI](https://platform.openai.com/api-keys) |
+| `nano-banana-*` | [Google AI Studio](https://aistudio.google.com/apikey) |
+| `gpt-image-*` | [Plateforme OpenAI](https://platform.openai.com/api-keys) |
 
 Les clés sont saisies par vous, gardées dans `localStorage`, et transmises en en-tête `x-api-key` aux routes API de l'app. Elles ne sont jamais bundlées, jamais journalisées, jamais persistées côté serveur.
 
@@ -90,8 +90,8 @@ Les clés sont saisies par vous, gardées dans `localStorage`, et transmises en 
 Pour une instance de démo partagée, des clés de repli peuvent être fournies — copier `.env.local.example` vers `.env.local` :
 
 ```bash
-GEMINI_API_KEY=...   # repli optionnel pour nano-banana-2
-OPENAI_API_KEY=...   # repli optionnel pour gpt-image-2
+GEMINI_API_KEY=...   # repli optionnel pour les modèles nano-banana-*
+OPENAI_API_KEY=...   # repli optionnel pour les modèles gpt-image-*
 ```
 
 En développement (`pnpm dev`), le repli fonctionne tel quel. En production, il reste **fermé** sauf avec `ALLOW_SERVER_KEY=1` : les routes API n'ont pas d'authentification, n'importe qui pourrait dépenser la clé avec `curl`. Ne l'ouvrir qu'avec un plafond de dépense posé chez le fournisseur.
@@ -100,16 +100,17 @@ L'enrichissement de prompt n'a délibérément **aucun** repli serveur : il cons
 
 ## Modèles
 
-| Capacité | `nano-banana-2` | `gpt-image-2` · `gpt-image-2.5-*` |
-|---|:---:|:---:|
-| Format | ✅ | ✅ `size` |
-| Résolution | ✅ `imageConfig.imageSize` | ✅ qualité dérivée (1K→low, 2K→medium, 4K→high ; 6K→xhigh, 8K→max en 2.5) |
-| Variantes par envoi | ✅ `candidateCount` | ✅ `n` |
-| Graine | ✅ | — |
-| Type de fichier / transparence / compression | — | ✅ |
-| `personGeneration` | ✅ | — |
-| Modération | — | ✅ |
-| Références image | ✅ `inlineData` | ✅ |
+| Capacité | `nano-banana-3` | `nano-banana-2` · `2.1` | `gpt-image-2` · `2.5-*` · `2.6-*` |
+|---|:---:|:---:|:---:|
+| Format | ✅ | ✅ | ✅ `size` |
+| Résolution | ✅ `imageConfig.imageSize`, jusqu'à 8K | ✅ `imageConfig.imageSize`, jusqu'à 4K | ✅ qualité dérivée (1K→low, 2K→medium, 4K→high ; 6K→xhigh, 8K→max en 2.5 et 2.6) |
+| Variantes par envoi | ✅ `candidateCount` | ✅ `candidateCount` | ✅ `n` |
+| Graine | — (refusée par l'API) | ✅ | — |
+| Transparence | ✅ `imageConfig.background` | — | ✅ |
+| Type de fichier / compression | — | — | ✅ |
+| `personGeneration` | ✅ | ✅ | — |
+| Modération | — | — | ✅ |
+| Références image | ✅ `inlineData` | ✅ `inlineData` | ✅ |
 
 Aucune des deux API n'expose de champ dédié au négatif : il est donc **fusionné en fin de prompt** après déduplication avec le négatif du preset. Le bloc Requête de l'inspecteur montre le résultat.
 
@@ -126,7 +127,7 @@ components/atelier/
   inspector/  Settings · Image · Failure · Pair · Multi · ModelMenu · …
   overlays/   Dialog · PresetsMenu · HistoryDialog · KeysDialog · CommandPalette · ShortcutsDialog
 lib/
-  adapters/  capabilities · nano-banana-2 · gpt-image (fabrique) · shared · payload · validate
+  adapters/  capabilities · gemini-image (fabrique) · gpt-image (fabrique) · shared · payload · validate
   atelier/   use-atelier (état) · reducer · session-view · undo · storage · recipes · export · diff · cost
   i18n/      fr (référence) · en — dictionnaires typés, sans bibliothèque
 ```

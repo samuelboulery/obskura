@@ -181,6 +181,9 @@ pre.json [data-note]:hover, pre.json [data-note]:focus-visible { background: var
 .chip.ignored small { color: var(--dim); }
 .chip.ignored::after { transform: scaleX(1); }
 .prune .inspector { grid-column: auto; }
+.model-shot { margin: 0; display: grid; gap: 8px; }
+.model-shot img, .model-shot-empty { width: 100%; height: auto; aspect-ratio: 16 / 9; display: block; border-radius: 2px; }
+.model-shot-empty { display: grid; place-items: center; border: 1px dashed var(--hairline); color: var(--dim); }
 .prune pre.json { min-height: calc(13px * 1.75 * 14); }
 .ignored-list { display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline; }
 

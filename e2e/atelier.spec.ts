@@ -4,8 +4,9 @@ import { expect, test, type Page } from '@playwright/test'
 const PIXEL =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
 
+/** Le modèle par défaut (GPT Image 2.6 Sunburst) génère avec une clé OpenAI. */
 async function withKey(page: Page) {
-  await page.addInitScript(() => window.localStorage.setItem('gemini_api_key', 'AIza-test'))
+  await page.addInitScript(() => window.localStorage.setItem('openai_api_key', 'sk-test'))
 }
 
 /** Compte les appels : une génération sans clé ne doit rien envoyer. */
@@ -44,12 +45,12 @@ test('sans clé, Générer demande la clé sur la scène et n’envoie rien', as
   await page.goto('/app')
 
   await generate(page, 'un phare dans la tempête')
-  const card = page.getByRole('form', { name: 'Coller une clé Google' })
+  const card = page.getByRole('form', { name: 'Coller une clé OpenAI' })
   await expect(card).toBeVisible()
   expect(calls).toHaveLength(0)
 
   // La clé enregistrée, la génération demandée part d'elle-même.
-  await card.getByLabel('Clé Google').fill('AIza-test')
+  await card.getByLabel('Clé OpenAI').fill('sk-test')
   await card.getByRole('button', { name: 'Enregistrer la clé' }).click()
   await expect(page.getByAltText('un phare dans la tempête')).toBeVisible()
   expect(calls).toHaveLength(1)
@@ -102,8 +103,8 @@ test('un échec de clé propose la clé, pas un « Relancer » stérile', async 
   const stage = page.getByRole('region', { name: 'Scène' })
   await expect(stage.getByRole('heading', { name: 'Clé requise' })).toBeVisible()
   await expect(stage.getByRole('button', { name: 'Relancer' })).toHaveCount(0)
-  await stage.getByRole('button', { name: 'Coller une clé Google' }).click()
-  await expect(page.getByRole('form', { name: 'Coller une clé Google' })).toBeVisible()
+  await stage.getByRole('button', { name: 'Coller une clé OpenAI' }).click()
+  await expect(page.getByRole('form', { name: 'Coller une clé OpenAI' })).toBeVisible()
 })
 
 test('⌘K : choisir un modèle au clavier ; Échap ferme sans vider la sélection', async ({ page }) => {
@@ -136,7 +137,7 @@ test('Clés : une clé saisie dans le dialogue permet de générer', async ({ pa
 
   await page.getByRole('button', { name: 'Clés' }).click()
   const dialog = page.getByRole('dialog', { name: 'Clés et tarifs' })
-  await dialog.getByLabel('Google AI Studio').fill('AIza-test')
+  await dialog.getByLabel('OpenAI', { exact: true }).fill('sk-test')
   await dialog.getByRole('button', { name: 'Fermer' }).click()
 
   await generate(page, 'une tasse fumante')
@@ -227,7 +228,7 @@ test('trois images sélectionnées : la fiche propose l’export', async ({ page
   await expect(inspector.getByRole('button', { name: /Télécharger 3 images/ })).toBeVisible()
   const download = page.waitForEvent('download')
   await inspector.getByRole('button', { name: /Télécharger 3 images/ }).click()
-  expect((await download).suggestedFilename()).toMatch(/^obskura-0\d-gen_\w{4}\.png$/)
+  expect((await download).suggestedFilename()).toMatch(/^obskura-0\d-gpt-image-2\.6-sunburst-gen_\w{4}\.png$/)
 })
 
 test('sous 1100 px, les réglages passent en feuille ouverte à la demande', async ({ page }) => {

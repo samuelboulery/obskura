@@ -25,16 +25,16 @@ function item(id: string, mimeType = 'image/png'): GalleryItem {
 describe('export', () => {
   test('les noms se rangent dans l’ordre et gardent l’extension du format choisi', () => {
     const a = item('1111-aaaa', 'image/webp')
-    expect(exportFileName(a, 0, 'original')).toBe('obskura-01-gen_1111.webp')
-    expect(exportFileName(a, 11, 'jpeg')).toBe('obskura-12-gen_1111.jpg')
-    expect(exportFileName(a, 2, 'png')).toBe('obskura-03-gen_1111.png')
+    expect(exportFileName(a, 0, 'original')).toBe('obskura-01-nano-banana-2-gen_1111.webp')
+    expect(exportFileName(a, 11, 'jpeg')).toBe('obskura-12-nano-banana-2-gen_1111.jpg')
+    expect(exportFileName(a, 2, 'png')).toBe('obskura-03-nano-banana-2-gen_1111.png')
   })
 
   test('le manifeste nomme chaque fichier et garde de quoi refaire l’image', () => {
     const manifest = exportManifest([item('aaaa'), item('bbbb')], 'png')
     expect(manifest.images.map((entry) => entry.file)).toEqual([
-      'obskura-01-gen_aaaa.png',
-      'obskura-02-gen_bbbb.png',
+      'obskura-01-nano-banana-2-gen_aaaa.png',
+      'obskura-02-nano-banana-2-gen_bbbb.png',
     ])
     expect(manifest.images[0]).toMatchObject({ model: 'nano-banana-2', prompt: 'prompt aaaa', seed: 7 })
   })

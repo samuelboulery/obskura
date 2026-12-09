@@ -6,6 +6,7 @@ import { buildGptImage26FlarePayload } from './gpt-image-2.6-flare'
 import type { GeminiImagePayload } from './gemini-image'
 import { buildNanoBanana2Payload } from './nano-banana-2'
 import { buildNanoBanana21Payload } from './nano-banana-2.1'
+import { buildNanoBanana3Payload } from './nano-banana-3'
 import type { GenerationRequest } from '@/lib/types'
 
 export type AdapterPayload = GeminiImagePayload | GptImage2Payload
@@ -20,6 +21,7 @@ export function buildPayload(request: GenerationRequest): AdapterPayload {
     case 'gpt-image-2.6-flare': return buildGptImage26FlarePayload(request)
     case 'nano-banana-2': return buildNanoBanana2Payload(request)
     case 'nano-banana-2.1': return buildNanoBanana21Payload(request)
+    case 'nano-banana-3': return buildNanoBanana3Payload(request)
   }
 }
 

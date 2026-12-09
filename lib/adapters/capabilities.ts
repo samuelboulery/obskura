@@ -11,6 +11,7 @@ export type PayloadParam = Exclude<keyof GenerationParams, 'seedLock'>
 export const ADAPTERS = [
   'nano-banana-2',
   'nano-banana-2.1',
+  'nano-banana-3',
   'gpt-image-2',
   'gpt-image-2.5-sunburst',
   'gpt-image-2.5-flare',
@@ -119,21 +120,43 @@ const GEMINI_SUPPORTED: readonly PayloadParam[] = [
   'extraParams',
 ]
 
-function geminiSpec(id: AdapterId, name: string): ModelSpec {
+/** Nano Banana 3 ajoute la 8K. */
+const GEMINI_3_RESOLUTIONS: ValueOption<Resolution>[] = [
+  ...GEMINI_RESOLUTIONS,
+  { value: '8K', label: '8K' },
+]
+
+/**
+ * Nano Banana 3 refuse `seed` (HTTP 400 INVALID_ARGUMENT, comme temperature,
+ * topP et topK) : la graine disparaît de l'inspecteur et du corps. Il lit en
+ * revanche le fond transparent (`imageConfig.background`).
+ */
+const GEMINI_3_SUPPORTED: readonly PayloadParam[] = [
+  ...GEMINI_SUPPORTED.filter((param) => param !== 'seed'),
+  'transparent',
+]
+
+function geminiSpec(
+  id: AdapterId,
+  name: string,
+  resolutions: ValueOption<Resolution>[] = GEMINI_RESOLUTIONS,
+  supported: readonly PayloadParam[] = GEMINI_SUPPORTED
+): ModelSpec {
   return {
     id,
     name,
     provider: 'Google',
     keyKind: 'gemini',
-    resolution: { kind: 'resolution', options: GEMINI_RESOLUTIONS },
+    resolution: { kind: 'resolution', options: resolutions },
     referenceWeights: true,
-    supported: GEMINI_SUPPORTED,
+    supported,
   }
 }
 
 export const MODELS: Record<AdapterId, ModelSpec> = {
   'nano-banana-2': geminiSpec('nano-banana-2', 'Nano Banana 2'),
   'nano-banana-2.1': geminiSpec('nano-banana-2.1', 'Nano Banana 2.1'),
+  'nano-banana-3': geminiSpec('nano-banana-3', 'Nano Banana 3', GEMINI_3_RESOLUTIONS, GEMINI_3_SUPPORTED),
   'gpt-image-2': gptSpec('gpt-image-2', 'GPT Image 2', GPT_QUALITIES),
   'gpt-image-2.5-sunburst': gptSpec('gpt-image-2.5-sunburst', 'GPT Image 2.5 Sunburst', GPT_25_QUALITIES),
   'gpt-image-2.5-flare': gptSpec('gpt-image-2.5-flare', 'GPT Image 2.5 Flare', GPT_25_QUALITIES),
@@ -196,6 +219,7 @@ const GEMINI_PATHS: Partial<Record<PayloadParam, string | null>> = {
   batch: 'config.candidateCount',
   seed: 'config.seed',
   personGeneration: 'config.personGeneration',
+  transparent: 'config.imageConfig.background',
   language: null,
   extraParams: null,
 }
@@ -214,6 +238,7 @@ const GEMINI_PATHS: Partial<Record<PayloadParam, string | null>> = {
 const PARAM_PATHS: Record<AdapterId, Partial<Record<PayloadParam, string | null>>> = {
   'nano-banana-2': GEMINI_PATHS,
   'nano-banana-2.1': GEMINI_PATHS,
+  'nano-banana-3': GEMINI_PATHS,
   'gpt-image-2': {
     aspectRatio: 'size',
     resolution: 'quality',

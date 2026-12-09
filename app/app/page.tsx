@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import Composer from '@/components/atelier/Composer'
 import Strip from '@/components/atelier/Strip'
 import TopBar from '@/components/atelier/TopBar'
@@ -21,9 +21,14 @@ import { resolveSelection } from '@/lib/atelier/session-view'
 import { useAtelier, type Atelier } from '@/lib/atelier/use-atelier'
 import { I18nProvider, useT } from '@/lib/i18n'
 
+function subscribeNever() {
+  return () => {}
+}
+
 export default function Home() {
   const atelier = useAtelier()
   const { prefs } = atelier
+  const isClient = useSyncExternalStore(subscribeNever, () => true, () => false)
 
   // Le script de layout.tsx a posé thème et langue avant la première peinture.
   // Au départ de l'app, la landing retrouve son thème sombre et sa langue.
@@ -35,6 +40,11 @@ export default function Home() {
       document.documentElement.lang = 'fr'
     }
   }, [prefs.theme, prefs.lang])
+
+  // L'état vient de localStorage, que le serveur ne voit pas : rendre côté serveur
+  // ferait diverger l'hydratation, et React re-rendrait toute la racine (dont le
+  // script de layout.tsx). L'atelier ne s'affiche qu'une fois côté client.
+  if (!isClient) return null
 
   return (
     <I18nProvider lang={prefs.lang}>

@@ -6,8 +6,8 @@ test.describe('landing', () => {
     await expect(page.locator('h1')).toHaveCount(1)
     await expect(page.locator('h1')).toHaveText('Un prompt. Plusieurs regards.')
 
-    const body = page.getByLabel('Corps de la requête envoyée à GPT Image 2.5 Sunburst')
-    await expect(body).toContainText('"model": "gpt-image-2.5-sunburst"')
+    const body = page.getByLabel('Corps de la requête envoyée à GPT Image 2.6 Sunburst')
+    await expect(body).toContainText('"model": "gpt-image-2.6-sunburst"')
     await expect(body).toContainText('Une comète traverse')
 
     await page.getByText('Une comète traverse', { exact: false }).first().click()

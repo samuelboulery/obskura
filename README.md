@@ -32,7 +32,7 @@ Obskura does the opposite. **The inspector shows the real request body**, built 
 
 ## Features
 
-- **Four models, one prompt** — `nano-banana-2` (Gemini 3.1 Flash Image), `gpt-image-2`, `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`. Tick *in parallel* in the model menu to run a second model on identical input; results arrive as a pair.
+- **Eight models, one prompt** — `nano-banana-3`, `nano-banana-2.1`, `nano-banana-2` (Gemini 3.1 Flash Image), `gpt-image-2`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-flare`, `gpt-image-2.6-sunburst` (default) and `gpt-image-2.6-flare`. Tick *in parallel* in the model menu to run a second model on identical input; results arrive as a pair.
 - **One workspace, driven by selection** — nothing selected: settings. One image: its sheet (prompt, settings, palette, origin, *Reuse*, *Vary ×4*, *Use as reference*). Two: side-by-side comparison with the differences listed. More: export as original, PNG or JPEG, with a settings manifest.
 - **Undo instead of confirm** — deleting, keeping one of a pair or enriching a prompt can be undone from the status line or with <kbd>⌘Z</kbd>.
 - **Keys asked for when needed** — generating without a key shows a key card on the stage; nothing is sent, and the generation starts as soon as the key is saved.
@@ -80,8 +80,8 @@ Open <http://localhost:3000/app>, write a prompt and press <kbd>⌘↵</kbd>: th
 
 | Model | Key from |
 |---|---|
-| `nano-banana-2` | [Google AI Studio](https://aistudio.google.com/apikey) |
-| `gpt-image-2` · `gpt-image-2.5-*` | [OpenAI platform](https://platform.openai.com/api-keys) |
+| `nano-banana-*` | [Google AI Studio](https://aistudio.google.com/apikey) |
+| `gpt-image-*` | [OpenAI platform](https://platform.openai.com/api-keys) |
 
 Keys are typed by you, held in `localStorage`, and forwarded as an `x-api-key` header to this app's own API routes. They are never bundled, never logged, never persisted server-side.
 
@@ -90,8 +90,8 @@ Keys are typed by you, held in `localStorage`, and forwarded as an `x-api-key` h
 For a shared demo instance you can supply fallback keys instead — copy `.env.local.example` to `.env.local`:
 
 ```bash
-GEMINI_API_KEY=...   # optional fallback for nano-banana-2
-OPENAI_API_KEY=...   # optional fallback for gpt-image-2
+GEMINI_API_KEY=...   # optional fallback for the nano-banana-* models
+OPENAI_API_KEY=...   # optional fallback for the gpt-image-* models
 ```
 
 In development (`pnpm dev`) the fallback works as is. In production it stays **off** unless `ALLOW_SERVER_KEY=1`: the API routes have no authentication, so anyone with `curl` could spend the key. Only turn it on with a spending cap set at the provider.
@@ -100,16 +100,17 @@ Prompt enrichment deliberately has **no** server fallback: it always spends the 
 
 ## Models
 
-| Capability | `nano-banana-2` | `gpt-image-2` · `gpt-image-2.5-*` |
-|---|:---:|:---:|
-| Aspect ratio | ✅ | ✅ `size` |
-| Resolution | ✅ `imageConfig.imageSize` | ✅ derived quality (1K→low, 2K→medium, 4K→high; 6K→xhigh, 8K→max on 2.5) |
-| Variants per run | ✅ `candidateCount` | ✅ `n` |
-| Seed | ✅ | — |
-| File type / transparency / compression | — | ✅ |
-| `personGeneration` | ✅ | — |
-| Moderation | — | ✅ |
-| Image references | ✅ `inlineData` | ✅ |
+| Capability | `nano-banana-3` | `nano-banana-2` · `2.1` | `gpt-image-2` · `2.5-*` · `2.6-*` |
+|---|:---:|:---:|:---:|
+| Aspect ratio | ✅ | ✅ | ✅ `size` |
+| Resolution | ✅ `imageConfig.imageSize`, up to 8K | ✅ `imageConfig.imageSize`, up to 4K | ✅ derived quality (1K→low, 2K→medium, 4K→high; 6K→xhigh, 8K→max on 2.5 and 2.6) |
+| Variants per run | ✅ `candidateCount` | ✅ `candidateCount` | ✅ `n` |
+| Seed | — (rejected by the API) | ✅ | — |
+| Transparency | ✅ `imageConfig.background` | — | ✅ |
+| File type / compression | — | — | ✅ |
+| `personGeneration` | ✅ | ✅ | — |
+| Moderation | — | — | ✅ |
+| Image references | ✅ `inlineData` | ✅ `inlineData` | ✅ |
 
 Neither API exposes a dedicated negative-prompt field, so the negative is **merged into the end of the prompt** after de-duplication against the preset's own negative. The request block in the inspector shows the result.
 
@@ -126,7 +127,7 @@ components/atelier/
   inspector/  Settings · Image · Failure · Pair · Multi · ModelMenu · …
   overlays/   Dialog · PresetsMenu · HistoryDialog · KeysDialog · CommandPalette · ShortcutsDialog
 lib/
-  adapters/  capabilities · nano-banana-2 · gpt-image (factory) · shared · payload · validate
+  adapters/  capabilities · gemini-image (factory) · gpt-image (factory) · shared · payload · validate
   atelier/   use-atelier (state) · reducer · session-view · undo · storage · recipes · export · diff · cost
   i18n/      fr (reference) · en — typed dictionaries, no library
 ```

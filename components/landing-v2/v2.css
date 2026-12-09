@@ -124,7 +124,7 @@
   .sheet-row { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); }
   .sheet-row figcaption { display: flex; gap: 12px; align-items: baseline; align-self: center; padding: 0 24px 0 var(--margin); }
   .sheet-row figcaption .n { font-size: 0.75rem; color: var(--ink-soft); }
-  .sheet-row h3 { font: 400 0.8125rem/1.4 var(--font-sans); color: var(--ink); text-wrap: pretty; }
+  .sheet-row h3 { font: 400 0.75rem/1.35 var(--font-sans); color: var(--ink); text-wrap: pretty; }
   .sheet-row ul { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; }
   .sheet-row li { position: relative; }
   .sheet-row li .n { display: none; }

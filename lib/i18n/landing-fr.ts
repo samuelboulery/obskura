@@ -66,10 +66,11 @@ export const landingFr = {
   },
   models: {
     eyebrow: 'Modèles',
-    title: 'Cinq modèles, un seul outil.',
-    body: "Nano Banana 2 et 2.1, GPT Image 2, GPT Image 2.5 Sunburst et Flare, chacun avec son tarif estimé. Changer de modèle adapte la requête : les réglages qu'il ne lit pas sont retirés, et vous le voyez.",
+    title: 'Huit modèles, un seul outil.',
+    body: "Nano Banana 3, 2.1 et 2, GPT Image 2, GPT Image 2.5 et 2.6 en Sunburst et Flare (2.6 Sunburst par défaut), chacun avec son tarif estimé. Changer de modèle adapte la requête : les réglages qu'il ne lit pas sont retirés, et vous le voyez.",
     legend: 'Modèle',
     perImage: '/ image',
+    noImage: 'Pas encore de sortie de ce modèle pour ce prompt.',
     settings: 'Vos réglages',
     ignored: 'Ignorés ici',
     none: 'aucun',
@@ -84,7 +85,7 @@ export const landingFr = {
     nodes: [
       { label: 'Navigateur', title: 'Votre machine', items: ['clés · réglages · session', 'localStorage'] },
       { label: 'Route', title: '/api/generate', items: ['valide la requête', 'limite le débit', "choisit l'adapter", 'ne garde rien'] },
-      { label: 'Fournisseur', title: 'Google · OpenAI', items: ['Nano Banana 2 · 2.1', 'GPT Image 2 · 2.5'] },
+      { label: 'Fournisseur', title: 'Google · OpenAI', items: ['Nano Banana 3 · 2.1 · 2', 'GPT Image 2 · 2.5 · 2.6'] },
     ],
     wires: ['x-api-key', 'corps exact'],
   },

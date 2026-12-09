@@ -1,3 +1,4 @@
+import { ADAPTERS } from '@/lib/adapters/capabilities'
 import type { AdapterId } from '@/lib/types'
 
 /** Ce qui s'ouvre au-dessus de l'espace de travail — une seule chose à la fois. */
@@ -27,7 +28,7 @@ export interface AtelierState {
 }
 
 export const initialAtelierState: AtelierState = {
-  adapterId: 'nano-banana-2.1',
+  adapterId: 'gpt-image-2.6-sunburst',
   parallelId: null,
   selectedIds: [],
   focusId: null,
@@ -43,7 +44,7 @@ export type AtelierAction =
   | { type: 'selectMany'; ids: string[] }
   | { type: 'clearSelection' }
   | { type: 'runStarted' }
-  | { type: 'arrived'; ids: string[]; pair?: boolean }
+  | { type: 'arrived'; ids: string[]; pair?: boolean; group?: boolean }
   | { type: 'forget'; ids: string[] }
   | { type: 'openOverlay'; overlay: Overlay }
   | { type: 'toggleOverlay'; overlay: Overlay }
@@ -94,7 +95,7 @@ export function atelierReducer(state: AtelierState, action: AtelierAction): Atel
     // Une sélection faite pendant l'attente l'emporte sur l'image qui arrive.
     case 'arrived': {
       if (state.selectedIds.length > 0 || action.ids.length === 0) return state
-      if (action.pair && action.ids.length === 2) {
+      if ((action.pair && action.ids.length === 2) || (action.group && action.ids.length > 1)) {
         return { ...state, selectedIds: action.ids, focusId: action.ids[0] }
       }
       return { ...state, focusId: action.ids[0] }
@@ -130,4 +131,13 @@ export function atelierReducer(state: AtelierState, action: AtelierAction): Atel
     case 'askKey':
       return { ...state, keyPrompt: action.adapterId }
   }
+}
+
+/**
+ * Modèles visés par un envoi : le modèle courant, plus le parallèle s'il y en
+ * a un ; ou tous les modèles pour « Générer sur tous les modèles ».
+ */
+export function targetModels(state: Pick<AtelierState, 'adapterId' | 'parallelId'>, all = false): AdapterId[] {
+  if (all) return [...ADAPTERS]
+  return state.parallelId ? [state.adapterId, state.parallelId] : [state.adapterId]
 }

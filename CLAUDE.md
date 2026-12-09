@@ -1,6 +1,6 @@
 # Obskura
 
-Interface multi-API pour la génération d'images, marque **Obskura** (suite avec screenmat). Le prompt (positif, négatif, références de sujet et de style) part vers `gemini-nano-banana-2.1` (« Nano Banana 2.1 », par défaut), `gemini-3.1-flash-image` (« Nano Banana 2 »), `gpt-image-2`, `gpt-image-2.5-sunburst` ou `gpt-image-2.5-flare`. Un seul espace de travail : la **sélection** décide de l'inspecteur et de la scène (rien → réglages ; une image → sa fiche ; deux → comparaison ; davantage → export). Un second modèle peut tourner « en parallèle ».
+Interface multi-API pour la génération d'images, marque **Obskura** (suite avec screenmat). Le prompt (positif, négatif, références de sujet et de style) part vers `gemini-nano-banana-3` (« Nano Banana 3 »), `gemini-nano-banana-2.1` (« Nano Banana 2.1 »), `gemini-3.1-flash-image` (« Nano Banana 2 »), `gpt-image-2`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-flare`, `gpt-image-2.6-sunburst` (par défaut) ou `gpt-image-2.6-flare`. Un seul espace de travail : la **sélection** décide de l'inspecteur et de la scène (rien → réglages ; une image → sa fiche ; deux → comparaison ; davantage → export). Un second modèle peut tourner « en parallèle ».
 
 **Aucune base de données, aucun compte.** Tout ce qui persiste — clés, réglages, session, presets — vit dans `localStorage`. Les presets s'exportent en `.json`.
 
@@ -27,7 +27,7 @@ lib/
   types.ts                    ← GenerationParams, Recipe, GalleryItem, FailedRun, GenerationRequest…
   adapters/
     capabilities.ts           ← MODELS : un descripteur par modèle (nom, clé, résolutions, réglages lus)
-    gemini-image.ts           ← fabrique commune aux deux modèles Google (nano-banana-2, nano-banana-2.1)
+    gemini-image.ts           ← fabrique commune aux modèles Google (nano-banana-2, 2.1, 3)
     gpt-image.ts              ← fabrique commune aux trois modèles GPT
     shared.ts · payload.ts · validate.ts · errors.ts
   atelier/
@@ -57,6 +57,7 @@ pnpm test:e2e         # Playwright (parcours critique)
 ## Code Conventions
 
 - Un adapter par API dans `lib/adapters/`, implémentant `GenerateImageAdapter`.
+- **Le modèle par défaut est choisi par Sam** : aujourd'hui `gpt-image-2.6-sunburst`. Ajouter un modèle ne le change pas. Il vit dans `initialAtelierState.adapterId` (`lib/atelier/reducer.ts`), avec son test dans `tests/atelier/reducer.test.ts`.
 - **Chaque adapter expose un `buildPayload` pur** : `generate()` l'envoie, le bloc Requête de l'inspecteur l'affiche. Le panneau JSON montre le corps réel, jamais une reconstitution. Pur au sens strict — aucun `Math.random()`, aucune horloge : la graine est tirée par l'appelant (`drawSeed()`) et voyage dans `GenerationRequest.drawnSeed`. Vérifié par `tests/adapters/capabilities.test.ts`.
 - Les capacités par modèle vivent uniquement dans `lib/adapters/capabilities.ts` (`MODELS`) : elles pilotent l'élagage du payload, la validation et l'inspecteur (un réglage non lu n'est pas rendu). L'élagage passe par `pruneUnsupported()`, que chaque `buildPayload` appelle ; retirer une entrée de `SUPPORTED` fait disparaître le champ du corps **et** échouer le test de contrat.
 - Les clés API ne transitent jamais côté client au sens « bundle » : elles sont saisies par l'utilisateur, gardées dans `localStorage` et envoyées en en-tête `x-api-key` vers `app/api/`.
@@ -88,6 +89,8 @@ pnpm test:e2e         # Playwright (parcours critique)
 ## Notes API
 
 **nano-banana-2.1** (`gemini-nano-banana-2.1`) · **nano-banana-2** (`gemini-3.1-flash-image`, déprécié par Google) — supporte format, résolution (`imageConfig.imageSize`), variantes (`candidateCount`), graine, `personGeneration` et les références en `inlineData`. Ignore type de fichier, fond transparent, compression, modération.
+
+**nano-banana-3** (`gemini-nano-banana-3`, sorti le 8 décembre 2026, payant uniquement) — même corps que 2.1, plus la 8K (`imageSize: '8K'`). Refuse `seed` (HTTP 400) : la graine est élaguée. Lit le fond transparent (`imageConfig.background` : `TRANSPARENT` ou `OPAQUE`), que `@google/genai` ne transmet qu'à partir de la v3.
 
 **gpt-image-2 / 2.5** — supporte format (`size`), qualité (dérivée de la résolution : 1K `low`, 2K `medium`, 4K `high` ; 6K `xhigh` et 8K `max` en 2.5 seulement), variantes (`n`), type de fichier, fond, compression et modération. Ignore graine et `personGeneration`.
 

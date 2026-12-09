@@ -15,6 +15,7 @@ export function buildCommands(atelier: Atelier, t: Dict): Command[] {
 
   const actions: Command[] = [
     { id: 'generate', group: p.actions, label: t.composer.generate, keys: ['mod', '↵'], run: () => void atelier.generate() },
+    { id: 'generate-all', group: p.actions, label: p.generateAll, run: () => void atelier.generateAll() },
     ...(images.length > 0
       ? [{ id: 'export', group: p.actions, label: p.exportSelection, keys: ['mod', 'E'], run: () => void atelier.exportItems(images, 'original', true) }]
       : []),

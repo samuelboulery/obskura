@@ -13,7 +13,7 @@ import {
 } from '@/lib/landing/content'
 import type { LandingCase } from '@/lib/landing/requests'
 
-/** Paire Nano Banana 2 / GPT Image 2.5 Sunburst, curseur au clavier, liste des écarts. */
+/** Paire du modèle de la scène et du modèle comparé, curseur au clavier, liste des écarts. */
 export default function CompareSection({ current }: { current: LandingCase }) {
   const [x, setX] = useState(50)
   const a = MODELS[SCENE_MODEL].name

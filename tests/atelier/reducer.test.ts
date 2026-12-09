@@ -1,13 +1,14 @@
+import { ADAPTERS } from '@/lib/adapters/capabilities'
 import { describe, expect, test } from 'vitest'
-import { atelierReducer, initialAtelierState, type AtelierState } from '@/lib/atelier/reducer'
+import { atelierReducer, initialAtelierState, targetModels, type AtelierState } from '@/lib/atelier/reducer'
 
 function reduce(state: AtelierState, ...actions: Parameters<typeof atelierReducer>[1][]) {
   return actions.reduce(atelierReducer, state)
 }
 
 describe('modèles', () => {
-  test('Nano Banana 2.1 est le modèle par défaut', () => {
-    expect(initialAtelierState.adapterId).toBe('nano-banana-2.1')
+  test('GPT Image 2.6 Sunburst est le modèle par défaut', () => {
+    expect(initialAtelierState.adapterId).toBe('gpt-image-2.6-sunburst')
   })
 
   test('choisir un modèle le pose, sans toucher au parallèle', () => {
@@ -148,5 +149,26 @@ describe('Échap et surcouches', () => {
   test('l’état initial n’est jamais muté', () => {
     atelierReducer(initialAtelierState, { type: 'select', id: 'a' })
     expect(initialAtelierState.selectedIds).toEqual([])
+  })
+})
+
+describe('générer sur tous les modèles', () => {
+  test('vise chaque modèle, sinon le courant et le parallèle', () => {
+    expect(targetModels({ adapterId: 'nano-banana-3', parallelId: null }, true)).toEqual([...ADAPTERS])
+    expect(targetModels({ adapterId: 'nano-banana-3', parallelId: 'gpt-image-2' })).toEqual([
+      'nano-banana-3',
+      'gpt-image-2',
+    ])
+    expect(targetModels({ adapterId: 'nano-banana-3', parallelId: null })).toEqual(['nano-banana-3'])
+  })
+
+  test('les images d’un envoi groupé arrivent sélectionnées', () => {
+    const state = reduce(initialAtelierState, { type: 'arrived', ids: ['a', 'b', 'c'], group: true })
+    expect(state.selectedIds).toEqual(['a', 'b', 'c'])
+  })
+
+  test('sans envoi groupé, trois images ne sont pas sélectionnées', () => {
+    const state = reduce(initialAtelierState, { type: 'arrived', ids: ['a', 'b', 'c'] })
+    expect(state.selectedIds).toEqual([])
   })
 })

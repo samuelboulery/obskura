@@ -26,8 +26,8 @@ importers:
         specifier: ^0.133.0
         version: 0.133.0(zod@4.6.7)
       '@google/genai':
-        specifier: ^1.48.0
-        version: 1.48.0
+        specifier: ^3.8.0
+        version: 3.8.0
       '@phosphor-icons/react':
         specifier: ^2.1.10
         version: 2.1.10(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -294,9 +294,9 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@google/genai@1.48.0':
-    resolution: {integrity: sha512-plonYK4ML2PrxsRD9SeqmFt76eREWkQdPCglOA6aYDzL1AAbE+7PUnT54SvpWGfws13L0AZEqGSpL7+1IPnTxQ==}
-    engines: {node: '>=20.0.0'}
+  '@google/genai@3.8.0':
+    resolution: {integrity: sha512-W5LDN0KLrC4XFePDBPhPh0VbWlL2NmoIWWgV85N9kUFyQ++WjwA3+lFphbk23y0159Auckn4vbPU1EcWcUUYWg==}
+    engines: {node: '>=22.0.0'}
     peerDependencies:
       '@modelcontextprotocol/sdk': ^1.25.2
     peerDependenciesMeta:
@@ -3007,7 +3007,7 @@ snapshots:
 
   '@exodus/bytes@1.15.1': {}
 
-  '@google/genai@1.48.0':
+  '@google/genai@3.8.0':
     dependencies:
       google-auth-library: 10.6.2
       p-retry: 4.6.2

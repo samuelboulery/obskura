@@ -21,14 +21,14 @@ import { formatJson } from './format'
 /**
  * Côté serveur seulement : `buildPayload` tire les adapters, donc les SDK.
  * La landing affiche ce que l'app enverrait pour la même saisie, graine
- * verrouillée, en 16:9 et 2K, sans négatif.
+ * verrouillée (celle de la sortie réelle du modèle), en 16:9 et 2K, sans négatif.
  */
 export function landingRequest(prompt: LandingPrompt, adapterId: AdapterId): GenerationRequest {
   const params: GenerationParams = {
     ...DEFAULT_PARAMS,
     aspectRatio: '16:9',
     resolution: '2K',
-    seed: prompt.seed,
+    seed: prompt.seedByModel?.[adapterId] ?? prompt.seed,
     seedLock: true,
     language: 'fr',
   }

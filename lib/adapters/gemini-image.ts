@@ -16,6 +16,7 @@ export type GeminiImageModelId = Extract<AdapterId, `nano-banana-${string}`>
 const UPSTREAM_MODEL: Record<GeminiImageModelId, string> = {
   'nano-banana-2': 'gemini-3.1-flash-image',
   'nano-banana-2.1': 'gemini-nano-banana-2.1',
+  'nano-banana-3': 'gemini-nano-banana-3',
 }
 
 function imagePart(image: ReferenceImage, weight: number) {
@@ -67,7 +68,11 @@ export function buildGeminiImagePayload(
     config: {
       responseModalities: ['IMAGE'],
       candidateCount: params.batch,
-      imageConfig: { aspectRatio: params.aspectRatio, imageSize: params.resolution },
+      imageConfig: {
+        aspectRatio: params.aspectRatio,
+        imageSize: params.resolution,
+        background: params.transparent ? 'TRANSPARENT' : 'OPAQUE',
+      },
       personGeneration: params.personGeneration,
       seed: resolveSeed(params, request.drawnSeed ?? null),
     },
@@ -97,7 +102,8 @@ export function makeGeminiImageAdapter(modelId: GeminiImageModelId): GenerateIma
         )
       }
 
-      const ai = new GoogleGenAI({ apiKey })
+      // Le SDK 3.x vise `v1` par défaut, qui ne connaît pas `imageConfig.background`.
+      const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: 'v1beta' } })
       const payload = buildGeminiImagePayload(modelId, request) as Parameters<
         typeof ai.models.generateContent
       >[0]

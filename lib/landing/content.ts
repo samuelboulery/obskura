@@ -67,7 +67,7 @@ export const IMAGES_ARE_REAL = true
 export const IMAGE_W = 1536
 export const IMAGE_H = 864
 
-const ALL_MODELS: readonly AdapterId[] = [
+export const ALL_MODELS: readonly AdapterId[] = [
   'nano-banana-3',
   'nano-banana-2.1',
   'nano-banana-2',

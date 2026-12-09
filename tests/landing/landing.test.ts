@@ -142,3 +142,24 @@ describe('images de la landing', () => {
     }
   })
 })
+
+describe('proposition v2', () => {
+  test('ce que chaque modèle envoie redonne la paire de la landing actuelle', async () => {
+    const { wallCases } = await import('@/lib/landing/v2')
+    const c = wallCases()[0]
+    expect(
+      c.rows.map((r) => ({ label: r.label, a: r.cells[SCENE_MODEL].sent, b: r.cells[COMPARE_MODEL].sent }))
+    ).toEqual(c.diff.filter((row) => row.label !== 'prompt'))
+  })
+
+  test('un réglage traduit n’est pas un écart, un réglage non lu en est un', async () => {
+    const { differs, wallCases } = await import('@/lib/landing/v2')
+    const row = (label: string) => wallCases()[0].rows.find((r) => r.label === label)!
+    const format = row('format').cells
+    expect(format['gpt-image-2.6-sunburst'].sent).toBe('1536x864')
+    expect(differs(format['gpt-image-2.6-sunburst'], format['nano-banana-3'])).toBe(false)
+    const seed = row('seed').cells
+    expect(differs(seed['nano-banana-2'], seed['gpt-image-2'])).toBe(true)
+    expect(differs(seed['nano-banana-3'], seed['gpt-image-2'])).toBe(false)
+  })
+})

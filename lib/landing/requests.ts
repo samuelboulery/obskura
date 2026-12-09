@@ -65,7 +65,7 @@ export interface LandingCase extends LandingPrompt {
 }
 
 /** La landing garde le terme technique « seed », que l'on retrouve dans le corps envoyé. */
-const LABELS: Record<PayloadParam, string> = { ...PARAM_LABELS, seed: 'seed' }
+export const LABELS: Record<PayloadParam, string> = { ...PARAM_LABELS, seed: 'seed' }
 
 const SETTING_PARAMS: PayloadParam[] = [
   'aspectRatio',
@@ -79,7 +79,7 @@ const SETTING_PARAMS: PayloadParam[] = [
   'moderation',
 ]
 
-const DIFF_PARAMS: PayloadParam[] = [
+export const DIFF_PARAMS: PayloadParam[] = [
   'aspectRatio',
   'resolution',
   'batch',
@@ -95,7 +95,7 @@ function display(value: unknown): string {
 }
 
 /** Ce que le modèle reçoit vraiment pour ce réglage : OpenAI traduit format et résolution. */
-function sentValue(adapterId: AdapterId, param: PayloadParam, params: GenerationParams): string | null {
+export function sentValue(adapterId: AdapterId, param: PayloadParam, params: GenerationParams): string | null {
   if (!supports(adapterId, param)) return null
   const spec = MODELS[adapterId]
   if (param === 'aspectRatio' && spec.sizes) return spec.sizes[params.aspectRatio]

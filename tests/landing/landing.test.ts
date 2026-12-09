@@ -142,3 +142,13 @@ describe('images de la landing', () => {
     }
   })
 })
+
+describe('proposition v2', () => {
+  test('les écarts par modèle redonnent la paire de la landing actuelle', async () => {
+    const { wallCases } = await import('@/lib/landing/v2')
+    const c = wallCases()[0]
+    expect(c.rows.map((r) => ({ label: r.label, a: r.values[SCENE_MODEL], b: r.values[COMPARE_MODEL] }))).toEqual(
+      c.diff.filter((row) => row.label !== 'prompt')
+    )
+  })
+})

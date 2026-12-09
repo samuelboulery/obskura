@@ -4,23 +4,26 @@ import Image from 'next/image'
 import { useState, type CSSProperties } from 'react'
 import { MODELS } from '@/lib/adapters/capabilities'
 import { landingV2Fr as t } from '@/lib/i18n/landing-v2-fr'
-import { ALL_MODELS, COMPARE_MODEL, IMAGE_H, IMAGE_W, imageSrc, SCENE_MODEL } from '@/lib/landing/content'
-import type { WallCase } from '@/lib/landing/v2'
+import { ALL_MODELS, IMAGE_H, IMAGE_W, imageSrc } from '@/lib/landing/content'
+import { differs, type SentCell, type WallCase } from '@/lib/landing/v2'
 import type { AdapterId } from '@/lib/types'
+import type { Pair } from './Story'
 
 interface ModelSelectProps {
   label: string
   value: AdapterId
+  /** Le modèle d'en face : le choisir des deux côtés ne comparerait rien. */
+  taken: AdapterId
   onChange: (id: AdapterId) => void
 }
 
-function ModelSelect({ label, value, onChange }: ModelSelectProps) {
+function ModelSelect({ label, value, taken, onChange }: ModelSelectProps) {
   return (
     <label className="model-select">
       <span className="lbl">{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value as AdapterId)}>
         {ALL_MODELS.map((id) => (
-          <option key={id} value={id}>
+          <option key={id} value={id} disabled={id === taken}>
             {MODELS[id].name}
           </option>
         ))}
@@ -29,61 +32,111 @@ function ModelSelect({ label, value, onChange }: ModelSelectProps) {
   )
 }
 
-/** N'importe quelle paire parmi les huit : curseur au clavier, liste des écarts. */
-export default function Compare({ current }: { current: WallCase }) {
+/** La valeur réglée ; en retrait, ce qui part vraiment quand le fournisseur la traduit. */
+function Cell({ cell }: { cell: SentCell }) {
+  if (cell.sent === null) return <td className="off">{t.compare.unread}</td>
+  return (
+    <td>
+      {cell.asked}
+      {cell.sent !== cell.asked && (
+        <span className="as">
+          {t.compare.sentAs} {cell.sent}
+        </span>
+      )}
+    </td>
+  )
+}
+
+interface CompareProps {
+  current: WallCase
+  pair: Pair
+  onPair: (pair: Pair) => void
+}
+
+/** N'importe quelle paire parmi les huit : côte à côte ou au curseur, et la liste des écarts. */
+export default function Compare({ current, pair, onPair }: CompareProps) {
   const [x, setX] = useState(50)
-  const [a, setA] = useState<AdapterId>(SCENE_MODEL)
-  const [b, setB] = useState<AdapterId>(COMPARE_MODEL)
+  const [view, setView] = useState<'side' | 'slide'>('side')
+  const [a, b] = pair
   const nameA = MODELS[a].name
   const nameB = MODELS[b].name
-  const gaps = current.rows.filter((row) => row.values[a] !== row.values[b]).length
+  const gaps = current.rows.filter((row) => differs(row.cells[a], row.cells[b])).length
+  const shot = (id: AdapterId, className?: string) => (
+    <Image
+      key={`${current.slug}-${id}`}
+      className={className}
+      src={imageSrc(current.slug, id)}
+      width={IMAGE_W}
+      height={IMAGE_H}
+      sizes={view === 'side' ? '(max-width: 900px) 100vw, 50vw' : '(max-width: 900px) 100vw, 1324px'}
+      alt={`${t.hero.by} ${MODELS[id].name}`}
+    />
+  )
 
   return (
     <section className="section" id="comparer" aria-labelledby="comparer-t">
       <div className="grid">
-        <div className="sec-head" data-rise>
+        <div className="sec-head major" data-rise>
           <p className="lbl">
             <span className="num">02</span> {t.compare.eyebrow}
           </p>
           <h2 id="comparer-t">{t.compare.title}</h2>
-        </div>
-        <div className="sec-head side" data-rise>
           <p>{t.compare.body}</p>
         </div>
 
-        <div className="pair-bar" data-rise>
-          <ModelSelect label={t.compare.left} value={a} onChange={setA} />
-          <p className="meta" aria-live="polite">
-            {t.compare.count(gaps)}
-          </p>
-          <ModelSelect label={t.compare.right} value={b} onChange={setB} />
+        <div className="pair-bar">
+          <ModelSelect label={t.compare.left} value={a} taken={b} onChange={(id) => onPair([id, b])} />
+          <fieldset className="seg">
+            <legend className="sr">{t.compare.view}</legend>
+            {(['side', 'slide'] as const).map((v) => (
+              <label key={v}>
+                <input type="radio" name="compare-view" checked={view === v} onChange={() => setView(v)} />
+                <span>{t.compare[v]}</span>
+              </label>
+            ))}
+          </fieldset>
+          <ModelSelect label={t.compare.right} value={b} taken={a} onChange={(id) => onPair([a, id])} />
         </div>
 
-        <div className="compare-wrap" data-rise>
-          <div className="compare" style={{ '--x': `${x}%` } as CSSProperties}>
-            <Image className="a" src={imageSrc(current.slug, a)} width={IMAGE_W} height={IMAGE_H} sizes="100vw" alt={`${t.hero.by} ${nameA}`} />
-            <Image className="b" src={imageSrc(current.slug, b)} width={IMAGE_W} height={IMAGE_H} sizes="100vw" alt={`${t.hero.by} ${nameB}`} />
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={x}
-              onChange={(e) => setX(Number(e.target.value))}
-              aria-label={`${t.compare.slider} ${nameA} ${t.compare.against} ${nameB}`}
-              aria-valuetext={`${x} %`}
-            />
-            <span className="divider" aria-hidden="true" />
-            <span className="tag a meta">{nameA}</span>
-            <span className="tag b meta">{nameB}</span>
-          </div>
+        <div className="compare-wrap">
+          {view === 'side' ? (
+            <div className="pair">
+              {[a, b].map((id) => (
+                <figure key={id}>
+                  {shot(id)}
+                  <figcaption className="meta">{MODELS[id].name}</figcaption>
+                </figure>
+              ))}
+            </div>
+          ) : (
+            <div className="compare" style={{ '--x': `${x}%` } as CSSProperties}>
+              {shot(a, 'a')}
+              {shot(b, 'b')}
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={x}
+                onChange={(e) => setX(Number(e.target.value))}
+                aria-label={`${t.compare.slider} ${nameA} ${t.compare.against} ${nameB}`}
+                aria-valuetext={`${x} %`}
+              />
+              <span className="divider" aria-hidden="true" />
+              <span className="tag a meta">{nameA}</span>
+              <span className="tag b meta">{nameB}</span>
+            </div>
+          )}
           <p className="compare-cap meta">
             <span>{current.prompt}</span>
-            <span>{t.compare.hint}</span>
+            {view === 'slide' && <span>{t.compare.hint}</span>}
           </p>
         </div>
 
         <div className="diff" data-rise>
           <table>
+            <caption className="meta" aria-live="polite">
+              {t.compare.count(gaps)}
+            </caption>
             <thead>
               <tr>
                 <th scope="col">{t.compare.setting}</th>
@@ -96,23 +149,16 @@ export default function Compare({ current }: { current: WallCase }) {
             </thead>
             <tbody>
               {current.rows.map((row) => {
-                const same = row.values[a] === row.values[b]
+                const gap = differs(row.cells[a], row.cells[b])
                 return (
-                  <tr key={row.label} className={same ? undefined : 'gap'}>
+                  <tr key={row.label} className={gap ? 'gap' : undefined}>
                     <th scope="row">{row.label}</th>
-                    <td className={same ? 'eq' : 'ne'}>
-                      <span aria-hidden="true">{same ? '=' : '≠'}</span>
-                      <span className="sr">{same ? t.compare.same : t.compare.different}</span>
+                    <td className={gap ? 'ne' : 'eq'}>
+                      <span aria-hidden="true">{gap ? '≠' : '='}</span>
+                      <span className="sr">{gap ? t.compare.different : t.compare.same}</span>
                     </td>
-                    {[row.values[a], row.values[b]].map((value, i) =>
-                      value === null ? (
-                        <td key={i} className="off">
-                          {t.compare.ignored}
-                        </td>
-                      ) : (
-                        <td key={i}>{value}</td>
-                      )
-                    )}
+                    <Cell cell={row.cells[a]} />
+                    <Cell cell={row.cells[b]} />
                   </tr>
                 )
               })}

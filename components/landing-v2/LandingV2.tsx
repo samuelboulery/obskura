@@ -4,6 +4,7 @@ import { landingFr } from '@/lib/i18n/landing-fr'
 import { landingV2Fr as t } from '@/lib/i18n/landing-v2-fr'
 import { ALL_MODELS, IMAGE_H, IMAGE_W, imageSrc, LANDING_PROMPTS } from '@/lib/landing/content'
 import { wallCases } from '@/lib/landing/v2'
+import KeyLinks from './KeyLinks'
 import Story from './Story'
 
 const REPO = 'https://github.com/samuelboulery/obskura'
@@ -57,38 +58,42 @@ export default function LandingV2() {
 
 function Sheet() {
   return (
-    <section className="section" id="planche" aria-labelledby="planche-t">
+    <section className="section bleed" id="planche" aria-labelledby="planche-t">
       <div className="grid">
-        <div className="sec-head" data-rise>
+        <div className="sec-head major" data-rise>
           <p className="lbl">
             <span className="num">03</span> {t.sheet.eyebrow}
           </p>
           <h2 id="planche-t">{t.sheet.title}</h2>
-        </div>
-        <div className="sec-head side" data-rise>
           <p>{t.sheet.body}</p>
         </div>
       </div>
       <div className="sheet">
+        <ol className="sheet-legend" aria-label={t.sheet.legend}>
+          {ALL_MODELS.map((id, i) => (
+            <li key={id} className="mono">
+              <span className="n">{two(i + 1)}</span> {MODELS[id].name}
+            </li>
+          ))}
+        </ol>
         {LANDING_PROMPTS.map((p, row) => (
           <figure key={p.slug} className="sheet-row" data-rise>
             <figcaption>
               <span className="mono n">{two(row + 1)}</span>
               <h3>{p.prompt}</h3>
             </figcaption>
-            {/* tabIndex : la bande défile à l'horizontale sur écran étroit, elle doit se défiler au clavier. */}
-            <ul tabIndex={0} aria-label={p.prompt}>
-              {ALL_MODELS.map((id) => (
+            <ul>
+              {ALL_MODELS.map((id, i) => (
                 <li key={id}>
                   <Image
                     src={imageSrc(p.slug, id)}
                     width={IMAGE_W}
                     height={IMAGE_H}
-                    sizes="(max-width: 900px) 62vw, 12vw"
+                    sizes="(max-width: 900px) 25vw, 11vw"
                     alt={`${t.hero.by} ${MODELS[id].name}`}
                   />
-                  <span className="meta" aria-hidden="true">
-                    {MODELS[id].name}
+                  <span className="mono n" aria-hidden="true">
+                    {two(i + 1)}
                   </span>
                 </li>
               ))}
@@ -102,7 +107,7 @@ function Sheet() {
 
 function Steps() {
   return (
-    <section className="section" id="demarrer" aria-labelledby="demarrer-t">
+    <section className="section tight" id="demarrer" aria-labelledby="demarrer-t">
       <div className="grid">
         <div className="sec-head wide" data-rise>
           <p className="lbl">
@@ -118,9 +123,16 @@ function Steps() {
               </span>
               <h3>{step.title}</h3>
               <p>{step.body}</p>
+              {i === 0 && <KeyLinks />}
             </li>
           ))}
         </ol>
+        <div className="mid-cta" data-rise>
+          <a className="btn-ink big" href="/app">
+            {t.steps.cta}
+          </a>
+          <p className="meta">{t.hero.reassure}</p>
+        </div>
       </div>
     </section>
   )

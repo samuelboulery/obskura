@@ -50,6 +50,9 @@ export default function RequestSection({ current }: { current: WallCase }) {
             <p className="lbl" style={{ marginBottom: 12 }}>
               {t.request.settings}
             </p>
+            <p className="meta" style={{ marginBottom: 12 }}>
+              {t.request.struckHint}
+            </p>
             <ul className="settings">
               {current.settings.map((s) => {
                 const off = s.ignoredBy.includes(model)

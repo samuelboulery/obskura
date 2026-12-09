@@ -89,7 +89,7 @@ export const DIFF_PARAMS: PayloadParam[] = [
   'moderation',
 ]
 
-function display(value: unknown): string {
+export function display(value: unknown): string {
   if (typeof value === 'boolean') return value ? 'oui' : 'non'
   return String(value)
 }

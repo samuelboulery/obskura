@@ -11,7 +11,7 @@ import { readImageFile, toImageState, toReferenceImage } from './image-file'
 import { extractPalette } from './palette'
 import { DEFAULT_PARAMS, DEFAULT_RECIPE_STATE, normalizeParams, type RecipeState } from './params'
 import { createRecipe } from './recipes'
-import { atelierReducer, initialAtelierState } from './reducer'
+import { atelierReducer, initialAtelierState, targetModels } from './reducer'
 import {
   readJson,
   readPrefs,
@@ -116,6 +116,8 @@ export function useAtelier() {
    * dans le même geste, avant que le rendu suivant n'ait mis `keys` à jour.
    */
   const keysRef = useRef(keys)
+  /** Le dernier envoi visait-il tous les modèles ? Repris après la saisie d'une clé. */
+  const lastRunAllRef = useRef(false)
   const controllers = useRef(new Set<AbortController>())
 
   const activeRecipe = recipes.find((entry) => entry.id === activeRecipeId) ?? null
@@ -400,7 +402,12 @@ export function useAtelier() {
     const failure = results.find((result) => result.failure)?.failure
 
     if (firsts.length > 0) {
-      dispatch({ type: 'arrived', ids: firsts, pair: jobs.length === 2 && firsts.length === 2 })
+      dispatch({
+        type: 'arrived',
+        ids: firsts,
+        pair: jobs.length === 2 && firsts.length === 2,
+        group: jobs.length > 2,
+      })
     } else if (failure) {
       dispatch({ type: 'arrived', ids: [failure.id] })
     }
@@ -410,25 +417,47 @@ export function useAtelier() {
    * Générer depuis le composeur. Sans clé pour un des modèles, rien ne part :
    * la scène demande la clé, et le prompt reste en place.
    */
-  async function generate() {
+  async function generate(all = false) {
     const text = prompt.trim()
     if (!text) return
 
-    const models = state.parallelId ? [state.adapterId, state.parallelId] : [state.adapterId]
+    lastRunAllRef.current = all
+    const models = targetModels(state, all)
     const missing = models.find((id) => !keysRef.current[keyOf(id)])
     if (missing) {
       dispatch({ type: 'askKey', adapterId: missing })
       return
     }
 
-    await launch(models.map((adapterId) => ({ text, adapterId, params, negative, parentId: null })))
+    // Sur tous les modèles, chacun reçoit les réglages recalés sur ce qu'il
+    // accepte : la 8K de Nano Banana 3 descend en 4K chez Nano Banana 2.
+    await launch(
+      models.map((adapterId) => ({
+        text,
+        adapterId,
+        params: all ? fitParams(params, adapterId) : params,
+        negative,
+        parentId: null,
+      }))
+    )
   }
 
-  /** « Enregistrer la clé » sur la scène : la génération demandée part aussitôt. */
+  /**
+   * « Générer sur tous les modèles » (⌘K) : le même prompt part vers chaque
+   * modèle, les images arrivent sélectionnées, donc dans la vue export.
+   *
+   * ponytail: la route limite à 10 requêtes par minute et par IP ; deux envois
+   * de suite sur les 8 modèles la dépassent.
+   */
+  function generateAll() {
+    return generate(true)
+  }
+
+  /** « Enregistrer la clé » sur la scène : la génération demandée part aussitôt, sur les mêmes modèles. */
   function saveKeyAndGenerate(adapterId: AdapterId, value: string) {
     setKey(keyOf(adapterId), value)
     dispatch({ type: 'askKey', adapterId: null })
-    void generate()
+    void generate(lastRunAllRef.current)
   }
 
   /**
@@ -634,6 +663,7 @@ export function useAtelier() {
     undo,
     buildRequest,
     generate,
+    generateAll,
     saveKeyAndGenerate,
     vary,
     retry,

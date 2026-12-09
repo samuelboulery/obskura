@@ -5,7 +5,7 @@ import { ADAPTERS, MODELS } from '@/lib/adapters/capabilities'
 import { DEFAULT_PRICING, formatEur } from '@/lib/atelier/cost'
 import { landingFr as t } from '@/lib/i18n/landing-fr'
 import { formatInt } from '@/lib/landing/format'
-import { SCENE_MODEL } from '@/lib/landing/content'
+import { hasImage, IMAGE_H, IMAGE_W, imageSrc, SCENE_MODEL } from '@/lib/landing/content'
 import type { LandingCase } from '@/lib/landing/requests'
 import type { AdapterId } from '@/lib/types'
 import JsonView from './JsonView'
@@ -49,6 +49,22 @@ export default function ModelsSection({ current }: { current: LandingCase }) {
           </fieldset>
         </div>
         <div className="prune">
+          <figure className="model-shot" data-reveal>
+            {hasImage(current.slug, model) ? (
+              // eslint-disable-next-line @next/next/no-img-element -- sortie réelle, dimensions fixes
+              <img
+                src={imageSrc(current.slug, model)}
+                width={IMAGE_W}
+                height={IMAGE_H}
+                alt={`${MODELS[model].name} : ${current.prompt}`}
+              />
+            ) : (
+              <div className="model-shot-empty meta">{t.models.noImage}</div>
+            )}
+            <figcaption className="meta">
+              {t.images.realOf} {MODELS[model].name}
+            </figcaption>
+          </figure>
           <div data-reveal>
             <p className="lbl" style={{ marginBottom: 12 }}>
               {t.models.settings}

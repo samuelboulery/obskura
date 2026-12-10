@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og'
 
-export const alt = 'Obskura — atelier local de génération d’images'
+export const alt = 'Obskura : un prompt, huit regards. Comparateur de modèles d’image, open source.'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -35,15 +35,15 @@ export default function OpengraphImage() {
           <div style={{ fontSize: 40, fontWeight: 700 }}>obskura</div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-          <div style={{ fontSize: 84, fontWeight: 600, lineHeight: 1.05 }}>Un prompt entre. Une image sort.</div>
+          <div style={{ fontSize: 84, fontWeight: 600, lineHeight: 1.05 }}>Un prompt. Huit regards.</div>
           <div style={{ fontSize: 34, color: SOFT, lineHeight: 1.35 }}>
-            Huit modèles, vos clés, rien hors du navigateur.
+            Le même prompt envoyé à huit modèles d’image : image, réglages, coût.
           </div>
         </div>
         <div style={{ display: 'flex', gap: 16, fontSize: 26, color: SOFT }}>
           <div style={pill}>nano-banana-3 · 2.1 · 2</div>
           <div style={pill}>gpt-image-2 · 2.5 · 2.6</div>
-          <div style={pill}>sans compte</div>
+          <div style={pill}>open source · sans compte</div>
         </div>
       </div>
     ),

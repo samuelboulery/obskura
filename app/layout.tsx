@@ -24,14 +24,14 @@ const unbounded = Unbounded({
 
 const title = 'Obskura'
 const description =
-  "Un prompt entre, une image sort. Génération d'images multi-modèles (Nano Banana 3, 2.1 et 2, GPT Image 2, 2.5 et 2.6), avec votre propre clé. Sans compte ni base de données : tout reste dans le navigateur."
+  "Le même prompt envoyé à huit modèles d'image (Nano Banana 3, 2.1 et 2, GPT Image 2, 2.5 et 2.6), côte à côte : image, réglages, coût. Open source, sans compte, avec vos propres clés."
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://obskura.netlify.app'),
   title: { default: title, template: '%s — Obskura' },
   description,
   applicationName: 'Obskura',
-  keywords: ["génération d'images", 'IA', 'nano-banana-3', 'nano-banana-2.1', 'nano-banana-2', 'gpt-image-2', 'gpt-image-2.5', 'gpt-image-2.6', 'prompt'],
+  keywords: ["comparateur de modèles d'image", "génération d'images", 'IA', 'open source', 'nano-banana-3', 'nano-banana-2.1', 'nano-banana-2', 'gpt-image-2', 'gpt-image-2.5', 'gpt-image-2.6', 'prompt'],
   openGraph: {
     type: 'website',
     locale: 'fr_FR',

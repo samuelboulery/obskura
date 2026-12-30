@@ -1,6 +1,29 @@
 import { expect, test } from '@playwright/test'
 
 test.describe('accueil Les Épreuves', () => {
+  test('le saut de ligne ajouté par Netlify dans head ne rompt pas l’hydratation', async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
+    page.on('console', message => {
+      if (message.type() === 'error' && /hydrat|#418/i.test(message.text())) errors.push(message.text())
+    })
+    // Insérer le même nœud texte pendant l’analyse du HTML, avant le démarrage de React.
+    await page.addInitScript(() => {
+      const observer = new MutationObserver(() => {
+        const charset = document.querySelector('meta[charset]')
+        if (!charset) return
+        observer.disconnect()
+        charset.after('\n', document.createComment(' Netlify '))
+      })
+      observer.observe(document, { childList: true, subtree: true })
+    })
+    await page.goto('/')
+    await expect.poll(() => page.evaluate(() => document.head.innerHTML.includes('<!-- Netlify -->'))).toBe(true)
+    await page.getByRole('button', { name: 'Tirage suivant' }).click()
+    await expect(page.getByLabel('Premier modèle')).toHaveValue('nano-banana-3')
+    expect(errors).toEqual([])
+  })
+
   test('une seule page indexable, avec huit tirages et les données structurées rendues sur le serveur', async ({ browser }) => {
     const page = await browser.newPage({ javaScriptEnabled: false })
     await page.goto('/')

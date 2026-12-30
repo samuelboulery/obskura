@@ -199,7 +199,7 @@ export default function Composer({ atelier, promptRef }: ComposerProps) {
           seconds={running > 0 ? elapsedSeconds(now, oldest) : 0}
           notice={atelier.notice}
           waitingKey={state.keyPrompt !== null}
-          cost={models.length === 1 ? t.status.cost(count, prefs.pricing[state.adapterId], total) : `≈ ${t.eur(total)}`}
+          cost={models.length === 1 ? t.status.cost(count, prefs.pricing[state.adapterId], total) : `${t.common.images(count)} ≈ ${t.eur(total)}`}
           onStop={atelier.stop}
           onUndo={atelier.undo}
         />

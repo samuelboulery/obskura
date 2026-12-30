@@ -39,10 +39,10 @@ export default function TopBar({ overlay, onOverlay, theme, onTheme, lang, onLan
 
   return (
     <header className="relative z-20 flex h-[58px] shrink-0 items-center gap-0.5 border-b border-hairline bg-solid pr-3 pl-5 max-sm:pr-2 max-sm:pl-3">
-      <div className="flex items-center gap-2.5">
+      <div className="flex shrink-0 items-center gap-2">
         <Mark />
-        <span className="text-[15px] font-bold tracking-[-0.02em] max-[420px]:sr-only">obskura</span>
-        <span className="rounded-xs border border-hairline-strong px-[5px] font-mono text-10 leading-4 tracking-[0.08em] text-ink-soft max-sm:hidden">
+        <span className="text-17 font-semibold tracking-[-0.06em] max-[380px]:sr-only">{t.app.title}</span>
+        <span className="ml-1 rounded-xs border border-hairline-strong px-1.5 font-mono text-10 leading-4 text-ink-soft max-sm:hidden">
           {t.app.local}
         </span>
       </div>
@@ -68,6 +68,7 @@ export default function TopBar({ overlay, onOverlay, theme, onTheme, lang, onLan
           aria-haspopup="dialog"
           aria-expanded={overlay === 'presets'}
           aria-label={t.top.presets}
+          title={t.top.presets}
           onClick={() => onOverlay('presets')}
         >
           <span className={label}>{t.top.presets}</span>
@@ -79,11 +80,12 @@ export default function TopBar({ overlay, onOverlay, theme, onTheme, lang, onLan
         icon={ClockCounterClockwiseIcon}
         active={overlay === 'history'}
         aria-label={t.top.history}
+        title={t.top.history}
         onClick={() => onOverlay('history')}
       >
         <span className={label}>{t.top.history}</span>
       </Button>
-      <Button icon={KeyIcon} active={overlay === 'keys'} aria-label={t.top.keys} onClick={() => onOverlay('keys')}>
+      <Button icon={KeyIcon} active={overlay === 'keys'} aria-label={t.top.keys} title={t.top.keys} onClick={() => onOverlay('keys')}>
         <span className={label}>{t.top.keys}</span>
       </Button>
 

@@ -1,18 +1,13 @@
-/**
- * Logo d'Obskura : les équerres de recadrage de screenmat, percées d'un
- * sténopé — le trou de la camera obscura.
- */
-export default function Mark({ size = 20 }: { size?: number }) {
+/** Trois tirages superposés, communs à l’atelier et aux Épreuves. */
+export default function Mark({ size = 22, ink = 'currentColor' }: { size?: number; ink?: string }) {
   return (
-    <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden className="shrink-0">
+    <svg viewBox="0 0 34 32" width={size} height={size} aria-hidden className="shrink-0">
       <path
-        d="M7 13V7h6M19 7h6v6M25 19v6h-6M13 25H7v-6"
+        d="M2 21.5 17 10l15 11.5-15 9zM4 16.4 17 5.9l13 10.5M6 11l11-9 11 9"
         fill="none"
-        stroke="currentColor"
-        strokeWidth={3}
-        strokeLinecap="square"
+        stroke={ink}
+        strokeWidth={2}
       />
-      <circle cx={16} cy={16} r={2.6} fill="currentColor" />
     </svg>
   )
 }

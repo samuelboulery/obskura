@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og'
+import Mark from '@/components/atelier/Mark'
 
 export const alt = 'Obskura — atelier local de génération d’images'
 export const size = { width: 1200, height: 630 }
@@ -28,16 +29,13 @@ export default function OpengraphImage() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-          <svg viewBox="0 0 32 32" width={48} height={48}>
-            <path d="M7 13V7h6M19 7h6v6M25 19v6h-6M13 25H7v-6" fill="none" stroke={INK} strokeWidth={3} strokeLinecap="square" />
-            <circle cx={16} cy={16} r={2.6} fill={INK} />
-          </svg>
-          <div style={{ fontSize: 40, fontWeight: 700 }}>obskura</div>
+          <Mark size={48} ink={INK} />
+          <div style={{ fontSize: 40, fontWeight: 700, letterSpacing: -2 }}>Obskura</div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-          <div style={{ fontSize: 84, fontWeight: 600, lineHeight: 1.05 }}>Un prompt entre. Une image sort.</div>
+          <div style={{ fontSize: 84, fontWeight: 600, lineHeight: 1.05 }}>Un prompt. Huit visions.</div>
           <div style={{ fontSize: 34, color: SOFT, lineHeight: 1.35 }}>
-            Huit modèles, vos clés, rien hors du navigateur.
+            Comparez deux modèles d’image en parallèle, avec vos clés API.
           </div>
         </div>
         <div style={{ display: 'flex', gap: 16, fontSize: 26, color: SOFT }}>

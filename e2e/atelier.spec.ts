@@ -109,6 +109,7 @@ test('un échec de clé propose la clé, pas un « Relancer » stérile', async 
 
 test('⌘K : choisir un modèle au clavier ; Échap ferme sans vider la sélection', async ({ page }) => {
   await page.goto('/app')
+  await expect(page.getByLabel('Prompt', { exact: true })).toBeVisible()
 
   await page.keyboard.press('ControlOrMeta+k')
   const palette = page.getByRole('dialog', { name: 'Actions' })
@@ -168,11 +169,29 @@ test('Nouvelle session : confirmée, puis la bande est vide', async ({ page }) =
   await page.goto('/app')
   await generate(page, 'un bol de riz')
   await expect(page.getByAltText('un bol de riz')).toBeVisible()
+  await generate(page, 'une assiette')
+  await expect(page.getByAltText('une assiette')).toBeVisible()
+  const multiple = strip(page).getByRole('button', { name: 'Sélection multiple' })
+  await multiple.click()
 
   await strip(page).getByRole('button', { name: 'Nouvelle session' }).click()
   const confirm = page.getByRole('dialog', { name: 'Commencer une nouvelle session ?' })
   await confirm.getByRole('button', { name: 'Vider la session' }).click()
   await expect(strip(page)).toContainText('vide')
+  await expect(multiple).toHaveCount(0)
+})
+
+test('un exemple conserve la galerie et ne relance pas la génération', async ({ page }) => {
+  await withKey(page)
+  const calls = await mockGenerate(page)
+  await page.goto('/app')
+  await generate(page, 'un phare au soleil')
+  await expect(page.getByAltText('un phare au soleil')).toBeVisible()
+  await page.goto('/epreuves')
+  await page.locator('#livre').getByRole('link', { name: 'Essayer ce duo' }).click()
+  await expect(page.getByLabel('Prompt', { exact: true })).toHaveValue(/Une comète/)
+  await expect(strip(page).getByRole('button', { name: /un phare au soleil/ })).toBeVisible()
+  expect(calls).toHaveLength(1)
 })
 
 test('Historique : retrouver une image par son prompt', async ({ page }) => {
@@ -206,10 +225,32 @@ test('⇧-clic sur deux vignettes : comparaison, puis garder une image (annulabl
   await expect(inspector).toContainText('Comparaison')
   await expect(inspector).toContainText('un vase rouge')
 
-  await inspector.getByRole('button', { name: 'Garder celle de gauche' }).click()
+  await inspector.getByRole('button', { name: 'Garder l’image A' }).click()
   await expect(strip(page).getByRole('button', { name: /un vase rouge/ })).toHaveCount(0)
   await page.getByRole('button', { name: /^Annuler/ }).click()
   await expect(strip(page).getByRole('button', { name: /un vase rouge/ })).toBeVisible()
+})
+
+test('la bande de session permet de comparer au toucher sans clavier', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true })
+  await withKey(page)
+  await mockGenerate(page)
+  await page.goto('/app')
+  for (const prompt of ['un phare', 'une île']) {
+    await generate(page, prompt)
+    await expect(page.getByAltText(prompt)).toBeVisible()
+  }
+  const toggle = strip(page).getByRole('button', { name: 'Sélection multiple' })
+  await toggle.tap()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await strip(page).getByRole('button', { name: /un phare/ }).tap()
+  await strip(page).getByRole('button', { name: /une île/ }).tap()
+  await expect(page.locator('figure')).toHaveCount(2)
+  await expect(page.locator('figcaption').first()).toContainText('0,07')
+  await toggle.tap()
+  await strip(page).getByRole('button', { name: /un phare/ }).tap()
+  await expect(page.locator('figure')).toHaveCount(0)
+  await page.close()
 })
 
 test('trois images sélectionnées : la fiche propose l’export', async ({ page }) => {

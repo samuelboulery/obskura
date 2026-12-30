@@ -33,7 +33,7 @@ export const fr = {
   app: {
     title: 'Obskura',
     tagline: 'Un prompt entre. Une image sort.',
-    local: 'LOCAL',
+    local: 'Session locale',
   },
   top: {
     presets: 'Presets',
@@ -49,6 +49,7 @@ export const fr = {
   },
   strip: {
     label: 'Session',
+    multiple: 'Sélection multiple',
     empty: 'vide',
     newSession: 'Nouvelle session',
     thumb: (index: number, total: number, prompt: string) => `${index} sur ${total} — ${prompt}`,
@@ -235,13 +236,13 @@ export const fr = {
   pair: {
     title: 'Comparaison',
     differences: 'Écarts',
-    left: 'gauche',
-    right: 'droite',
-    identical: (n: number) => `${n} ${plural(n, 'réglage identique', 'réglages identiques')}`,
-    none: 'Mêmes réglages : seul le hasard les sépare.',
-    keepLeft: 'Garder celle de gauche',
-    keepRight: 'Garder celle de droite',
-    keepNote: 'L’autre est retirée de la session. Annulable.',
+    left: 'A',
+    right: 'B',
+    samePrompt: 'Même prompt',
+    none: 'Aucune différence dans les réglages comparés.',
+    keepLeft: 'Garder l’image A',
+    keepRight: 'Garder l’image B',
+    keepNote: 'L’autre image quitte la session. Vous pouvez annuler.',
     downloadBoth: 'Télécharger les deux',
     prompt: 'prompt',
   },

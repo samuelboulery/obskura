@@ -1,0 +1,92 @@
+.scene {
+  --w: min(35vw, max(23vw, 49.5svh));
+  --spread: 16.2%;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  padding-block: calc(var(--w) * .16) max(calc(var(--w) * .31 - 48px), 30px);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stack {
+  width: 100%;
+  position: relative;
+  height: calc(var(--w) * .67);
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  translate: var(--shift, 0) 0;
+  transition: translate .42s var(--ease);
+}
+.print {
+  --rise: 0%;
+  width: var(--w);
+  position: absolute;
+  padding: calc(var(--w) * .03);
+  padding-bottom: calc(var(--w) * .046);
+  background: linear-gradient(143deg, #fffefa, #f8f4eb 65%, #ede7db);
+  box-shadow: 0 1px #bdb5a8, 1px 2px 3px #24191340, 3px 6px 12px -3px #251b1648, 8px 19px 29px -10px #2419114a;
+  transform: translate3d(calc((var(--position) + .43) * var(--spread)), calc(var(--drop) + var(--rise)), 0) rotate(var(--angle));
+  transition: transform .72s var(--ease), box-shadow .6s var(--ease);
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+.print::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--grain), linear-gradient(120deg, #fff2, transparent 53%, #2610040a);
+  opacity: .63;
+  pointer-events: none;
+}
+.print img { display: block; width: 100%; height: auto; pointer-events: none }
+.print[data-current=true] {
+  box-shadow: 0 1px #c5bcab, 1px 3px 5px -1px #271c1844, 3px 9px 16px -6px #140b0966, 8px 27px 43px -14px #2c221f61;
+  cursor: zoom-in;
+}
+.stack[data-dragging] { transition: none }
+.stack[data-dragging] .print { transition-duration: .18s; cursor: grabbing }
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  position: relative;
+  margin-top: calc(var(--w) * .078);
+  font-size: clamp(14px,1.08vw,19px);
+  font-weight: 500;
+  letter-spacing: -.03em;
+}
+.controls button { display: grid; place-items: center; width: 48px; height: 48px }
+.controls button svg { width: 29px; height: 29px; stroke-width: 1.15; transition: translate .36s var(--ease) }
+.controls button:first-child:hover svg { translate: -5px 0 }
+.controls button:last-child:hover svg { translate: 5px 0 }
+.controls > span { width: 12.35em; text-align: center; overflow: clip; padding: 3px 0 }
+.controls span span { display: block }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .stack:not([data-dragging]) .print:hover { --rise: -6% }
+  .stack:not([data-dragging]) .print[data-current=true]:hover { --rise: -2% }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .print { animation: deal .97s var(--ease) var(--delay) backwards }
+  .controls span span { animation: label .42s var(--ease) }
+}
+@keyframes deal {
+  from { transform: translate3d(0, 7%, 0) rotate(-6deg) }
+}
+@keyframes label {
+  from { opacity: 0; transform: translateY(60%) }
+}
+@media (max-aspect-ratio: 11/10) {
+  .scene { --w: 43vw; padding-bottom: 6vw }
+  .controls { margin-top: calc(var(--w) * .38) }
+}
+@media (max-width: 660px) {
+  .scene { --w: 51vw; --spread: 9.5%; padding-block: 10vw 7vw }
+  .controls { margin-top: 20vw; gap: .2em }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack { translate: none }
+}

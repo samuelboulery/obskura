@@ -26,7 +26,7 @@ export const en: Dict = {
   app: {
     title: 'Obskura',
     tagline: 'Prompt in. Picture out.',
-    local: 'LOCAL',
+    local: 'Local session',
   },
   top: {
     presets: 'Presets',
@@ -42,6 +42,7 @@ export const en: Dict = {
   },
   strip: {
     label: 'Session',
+    multiple: 'Select multiple images',
     empty: 'empty',
     newSession: 'New session',
     thumb: (index, total, prompt) => `${index} of ${total} — ${prompt}`,
@@ -228,13 +229,13 @@ export const en: Dict = {
   pair: {
     title: 'Comparison',
     differences: 'Differences',
-    left: 'left',
-    right: 'right',
-    identical: (n) => `${n} identical ${plural(n, 'setting', 'settings')}`,
-    none: 'Same settings: only chance sets them apart.',
-    keepLeft: 'Keep the left one',
-    keepRight: 'Keep the right one',
-    keepNote: 'The other one leaves the session. Undoable.',
+    left: 'A',
+    right: 'B',
+    samePrompt: 'Same prompt',
+    none: 'The settings compared are the same.',
+    keepLeft: 'Keep image A',
+    keepRight: 'Keep image B',
+    keepNote: 'The other image leaves the session. You can undo this.',
     downloadBoth: 'Download both',
     prompt: 'prompt',
   },

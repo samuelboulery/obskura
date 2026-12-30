@@ -154,9 +154,10 @@ function Single({ entry, atelier }: { entry: Resolved; atelier: Atelier }) {
 }
 
 function Pair({ entries }: { entries: Resolved[] }) {
+  const t = useT()
   return (
-    <div className="grid h-full w-full grid-cols-2 gap-4">
-      {entries.map((entry) => (
+    <div className="grid h-full w-full grid-cols-2 grid-rows-1 gap-4 [@container_(aspect-ratio<1/1)]:grid-cols-1 [@container_(aspect-ratio<1/1)]:grid-rows-2">
+      {entries.map((entry, index) => (
         <figure key={entry.id} className="flex min-h-0 min-w-0 flex-col items-center justify-center gap-2">
           {entry.kind === 'item' ? (
             <>
@@ -164,9 +165,15 @@ function Pair({ entries }: { entries: Resolved[] }) {
                 src={imageSrc(entry.item)}
                 alt={entry.item.prompt}
                 ratio={entry.item.params.aspectRatio}
-                className="min-h-0 max-w-full flex-1 object-contain"
+                className="min-h-0 max-w-full object-contain [&[role=img]]:w-full"
               />
-              <figcaption className="meta">{MODELS[entry.item.adapterId].name}</figcaption>
+              <figcaption className="flex shrink-0 flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-12">
+                <span className="rounded-xs border border-hairline-strong px-1 font-mono text-10 text-ink-soft">
+                  {index === 0 ? t.pair.left : t.pair.right}
+                </span>
+                <span className="font-medium">{MODELS[entry.item.adapterId].name}</span>
+                <span className="meta">≈ {t.eur(entry.item.costEur)}</span>
+              </figcaption>
             </>
           ) : (
             <WarningCircleIcon size={24} aria-hidden className="text-ink-soft" />

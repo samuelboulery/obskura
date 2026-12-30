@@ -1,0 +1,202 @@
+.book {
+  --paper-base: #f9f6f0;
+  --outer: 5.8%;
+  --inner: 3.2%;
+  --duration: 880ms;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  color: #221e1c;
+  background: #e2dacf;
+  transform: rotate(-1.25deg);
+  box-shadow:
+    0 1px #999183,
+    1px 2px #f4ede0,
+    1px 3px #a59c8c,
+    2px 4px #f8f2e7,
+    2px 5px #b4a893,
+    3px 6px #ece2d3,
+    3px 8px #514638,
+    3px 11px 8px -3px #130e0ada,
+    6px 26px 36px -12px #100c09c7,
+    14px 54px 84px -22px #15110dc4;
+}
+
+.page {
+  position: relative;
+  min-width: 0;
+  background: var(--paper-base);
+  padding-block: var(--outer) 3.8%;
+}
+
+.left {
+  --fold: 90deg;
+  padding-inline: var(--outer) var(--inner);
+}
+
+.right {
+  --fold: 270deg;
+  padding-inline: var(--inner) var(--outer);
+}
+
+/* Print sheen, then a soft roll and a narrow contact shadow at the binding. */
+.page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--fold), #fff2 0%, transparent 14% 67%,
+      #fae7c709 81%, #fff2 88%, #22170a14 95.7%, #21140655 99.3%, #130d0690),
+    linear-gradient(145deg, #fff1, transparent 56%, #4f402308);
+}
+
+.page::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: .052;
+  z-index: 1;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.79' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E");
+}
+
+.overlay {
+  --travel-x: 50%;
+  --travel-y: 0%;
+  --sweep: 90deg;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  perspective: 155vw;
+  perspective-origin: 50% 34%;
+}
+
+.overlay:empty { visibility: hidden }
+.overlay[data-loading] { animation: waiting .6s .35s ease both }
+@keyframes waiting { to { opacity: .7 } }
+
+.overlay > .page,
+.leaf {
+  position: absolute;
+  inset-block: 0;
+  width: 50%;
+}
+
+.overlay > .left,
+.overlay[data-direction='previous'] .leaf { left: 0 }
+
+.overlay > .right,
+.overlay[data-direction='next'] .leaf { right: 0 }
+
+/* Percent padding on these two stationary sheets resolves against the whole spread. */
+.overlay > .page {
+  --outer: 2.9%;
+  --inner: 1.6%;
+  padding-bottom: 1.9%;
+}
+
+.leaf {
+  --axis: 0, 1, 0;
+  --sign: -1;
+  --bend-x: 0deg;
+  --bend-y: calc(var(--sign) * 1.6deg);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  z-index: 2;
+}
+
+.overlay[data-direction='previous'] .leaf {
+  --sign: 1;
+  transform-origin: right center;
+}
+
+.leaf > .page {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.leaf > .page + .page { transform: rotate3d(var(--axis), 180deg) }
+
+.turn {
+  animation: flip var(--duration) both;
+}
+
+.turn > .page::before {
+  background: linear-gradient(105deg, #33250e44 0%, #fff8df55 32%, #31220966 72%, #1a1008aa);
+  animation: gloss var(--duration) ease both;
+}
+
+/* Shadow travels on the spread, in the opposite direction to the lifted edge. */
+.overlay:has(.turn)::after {
+  content: '';
+  position: absolute;
+  inset: 0 25%;
+  z-index: 1;
+  background: linear-gradient(var(--sweep), transparent, #21150966 38%, #1c120990 51%, #1c120944 70%, transparent);
+  animation: shadow var(--duration) ease-in-out both;
+}
+
+.overlay[data-direction='previous']::after { animation-direction: reverse }
+
+@keyframes shadow {
+  from { transform: translate(var(--travel-x), var(--travel-y)); opacity: 0 }
+  32%, 62% { opacity: 1 }
+  to { transform: translate(calc(-1 * var(--travel-x)), calc(-1 * var(--travel-y))); opacity: 0 }
+}
+
+@keyframes gloss {
+  0%, 100% { opacity: 0 }
+  48% { opacity: 1 }
+}
+
+@keyframes flip {
+  0% {
+    transform: rotate3d(var(--axis), 0deg) skew(0deg, 0deg);
+    animation-timing-function: cubic-bezier(.42,.06,.75,.52);
+  }
+  46% {
+    transform: rotate3d(var(--axis), calc(var(--sign) * 87deg)) skew(var(--bend-x), var(--bend-y));
+    animation-timing-function: cubic-bezier(.26,.55,.44,1);
+  }
+  100% { transform: rotate3d(var(--axis), calc(var(--sign) * 180deg)) skew(0deg, 0deg) }
+}
+
+@media (max-width: 660px) {
+  .book {
+    --outer: 5%;
+    --inner: 5%;
+    --duration: 730ms;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: 1fr 1fr;
+    transform: rotate(-1.1deg);
+  }
+  .left { --fold: 180deg }
+  .right { --fold: 0deg }
+  .overlay {
+    --travel-x: 0%;
+    --travel-y: 50%;
+    --sweep: 180deg;
+    perspective: 540vw;
+    perspective-origin: 50% 50%;
+  }
+  .overlay:has(.turn)::after { inset: 25% 0 }
+  .overlay > .page, .leaf { width: 100%; height: 50%; inset-block: auto }
+  .overlay > .page { --outer: 5%; --inner: 5%; padding-bottom: 3.8% }
+  .overlay > .left, .overlay[data-direction='previous'] .leaf { top: 0 }
+  .overlay > .right, .overlay[data-direction='next'] .leaf { bottom: 0 }
+  .leaf {
+    --axis: -1, 0, 0;
+    --bend-x: calc(var(--sign) * .8deg);
+    --bend-y: 0deg;
+    transform-origin: center top;
+  }
+  .overlay[data-direction='previous'] .leaf { transform-origin: center bottom }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay { display: none }
+}

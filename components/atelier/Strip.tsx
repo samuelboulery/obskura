@@ -1,6 +1,7 @@
 'use client'
 
-import { BroomIcon, CheckIcon, WarningCircleIcon } from '@phosphor-icons/react/dist/ssr'
+import { useState } from 'react'
+import { BroomIcon, CheckIcon, ChecksIcon, WarningCircleIcon } from '@phosphor-icons/react/dist/ssr'
 import { IconButton } from './ui'
 import { hasFullImage, thumbSrc } from '@/lib/atelier/session-store'
 import { stripEntries } from '@/lib/atelier/session-view'
@@ -29,6 +30,7 @@ export default function Strip({ items, failures, pending, selectedIds, onSelect,
   const entries = stripEntries(items, failures)
   const total = items.length
   const selected = new Set(selectedIds)
+  const [multiple, setMultiple] = useState(false)
 
   return (
     <nav
@@ -62,7 +64,7 @@ export default function Strip({ items, failures, pending, selectedIds, onSelect,
           const isSelected = selected.has(entry.id)
           const ring = isSelected ? 'ring-image' : ''
           const pick = (event: React.MouseEvent) =>
-            onSelect(entry.id, event.shiftKey || event.metaKey || event.ctrlKey)
+            onSelect(entry.id, multiple || event.shiftKey || event.metaKey || event.ctrlKey)
 
           if (entry.kind === 'failure') {
             return (
@@ -112,6 +114,16 @@ export default function Strip({ items, failures, pending, selectedIds, onSelect,
       </ul>
 
       <span className="meta max-sm:hidden">{t.common.images(total)}</span>
+      {(total > 1 || multiple) && (
+        <IconButton
+          icon={ChecksIcon}
+          label={t.strip.multiple}
+          active={multiple}
+          aria-pressed={multiple}
+          onClick={() => setMultiple(!multiple)}
+          className="max-sm:size-11"
+        />
+      )}
       <IconButton icon={BroomIcon} label={t.strip.newSession} onClick={onNewSession} disabled={total === 0 && failures.length === 0} />
     </nav>
   )

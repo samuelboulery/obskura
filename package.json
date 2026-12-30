@@ -24,10 +24,10 @@
     "node": ">=22 <23",
     "pnpm": ">=10.12.1"
   },
-  "description": "A local-first workshop for image generation — one prompt, several models, no account and no database.",
+  "description": "A little side project for comparing how different AI image models interpret the same prompt.",
   "license": "MIT",
   "author": "Samuel Boulery",
-  "homepage": "https://github.com/samuelboulery/obskura#readme",
+  "homepage": "https://obskura.netlify.app/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/samuelboulery/obskura.git"

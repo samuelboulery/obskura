@@ -187,7 +187,7 @@ test('un exemple conserve la galerie et ne relance pas la génération', async (
   await page.goto('/app')
   await generate(page, 'un phare au soleil')
   await expect(page.getByAltText('un phare au soleil')).toBeVisible()
-  await page.goto('/epreuves')
+  await page.goto('/')
   await page.locator('#livre').getByRole('link', { name: 'Essayer ce duo' }).click()
   await expect(page.getByLabel('Prompt', { exact: true })).toHaveValue(/Une comète/)
   await expect(strip(page).getByRole('button', { name: /un phare au soleil/ })).toBeVisible()

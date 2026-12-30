@@ -70,6 +70,8 @@ interface Tile {
   tex: WebGLTexture | null
   /** Instant de départ de la révélation ; `Infinity` : rien à révéler encore. */
   start: number
+  /** Compte les images reçues : un décodage dépassé par le suivant est jeté. */
+  turn: number
 }
 
 export interface WallGl {
@@ -152,7 +154,8 @@ export function createWallGl(
   gl.activeTexture(gl.TEXTURE0)
   gl.enable(gl.SCISSOR_TEST)
 
-  const tiles: Tile[] = tileEls().map(() => ({ tex: null, start: Infinity }))
+  const tiles: Tile[] = tileEls().map(() => ({ tex: null, start: Infinity, turn: 0 }))
+  let dead = false
   let dpr = 1
   // La dernière position connue reste : la loupe se referme là où le pointeur est sorti.
   let mouse = { x: -1e5, y: -1e5 }
@@ -225,16 +228,33 @@ export function createWallGl(
     setImage(i, img) {
       const tile = tiles[i]
       if (!tile) return
-      const tex = tile.tex ?? gl.createTexture()
-      gl.bindTexture(gl.TEXTURE_2D, tex)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
-      gl.generateMipmap(gl.TEXTURE_2D)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-      tile.tex = tex
-      tile.start = performance.now() + i * STAGGER_MS
+      // En attendant le décodage, la tuile reste au fond : un pixel vide suffit à couvrir l'image du DOM.
+      if (!tile.tex) {
+        tile.tex = gl.createTexture()
+        gl.bindTexture(gl.TEXTURE_2D, tile.tex)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
+      }
+      tile.start = Infinity
+      const turn = ++tile.turn
       wake()
+      // Décodage hors du fil principal : huit images de 1536 px envoyées d'un coup figeaient la page 300 ms.
+      createImageBitmap(img)
+        .then((bitmap) => {
+          if (dead || turn !== tile.turn) return bitmap.close()
+          gl.bindTexture(gl.TEXTURE_2D, tile.tex)
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bitmap)
+          bitmap.close()
+          gl.generateMipmap(gl.TEXTURE_2D)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+          tile.start = performance.now() + i * STAGGER_MS
+        })
+        .catch((error: unknown) => {
+          // Sans texture, on rend la main à l'image du DOM plutôt que de laisser un trou.
+          console.error('[landing] image du mur non décodée', error)
+          tile.start = -Infinity
+        })
     },
     pointer(at) {
       over = at !== null
@@ -242,6 +262,7 @@ export function createWallGl(
       wake()
     },
     destroy() {
+      dead = true
       cancelAnimationFrame(raf)
       tiles.forEach((tile) => gl.deleteTexture(tile.tex))
       gl.deleteTexture(atlas)

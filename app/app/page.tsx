@@ -39,7 +39,7 @@ function ClientAtelier() {
   const isClient = useSyncExternalStore(subscribeNever, () => true, () => false)
 
   // Le script de layout.tsx a posé thème et langue avant la première peinture.
-  // Au départ de l'app, la landing retrouve son thème sombre et sa langue.
+  // Au départ de l’app, restaurer les valeurs par défaut du document.
   useEffect(() => {
     document.documentElement.dataset.theme = prefs.theme
     document.documentElement.lang = prefs.lang

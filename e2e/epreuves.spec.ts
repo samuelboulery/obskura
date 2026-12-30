@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('l’éventail, le livre et les requêtes suivent le même duo', async ({ page }) => {
-  await page.goto('/epreuves')
+  await page.goto('/')
   const first = page.getByLabel('Premier modèle')
   const second = page.getByLabel('Second modèle')
   await page.getByRole('button', { name: 'Tirage suivant' }).click()
@@ -29,7 +29,7 @@ test('copier le prompt de la série active ou le sélectionner si le navigateur 
       },
     })
   })
-  await page.goto('/epreuves')
+  await page.goto('/')
   const copy = page.getByRole('button', { name: 'Copier le prompt' })
   await copy.click()
   await expect(page.getByRole('button', { name: 'Prompt copié' })).toBeVisible()
@@ -40,7 +40,7 @@ test('copier le prompt de la série active ou le sélectionner si le navigateur 
 })
 
 test('agrandir, basculer au clavier et revenir au tirage d’origine', async ({ page }) => {
-  await page.goto('/epreuves')
+  await page.goto('/')
   const trigger = page.getByRole('button', { name: 'Agrandir · GPT Image 2.6 Flare' })
   await expect(trigger).toHaveAccessibleDescription(/Comète d’or/)
   await trigger.press('Enter')
@@ -58,7 +58,7 @@ test('agrandir, basculer au clavier et revenir au tirage d’origine', async ({ 
 
 test('une image manquante permet de réessayer sans perdre le duo', async ({ page }) => {
   await page.route('**/landing/bougie-gpt-image-2.webp', route => route.abort(), { times: 1 })
-  await page.goto('/epreuves')
+  await page.goto('/')
   await page.getByRole('button', { name: 'Huile' }).click()
   await page.getByRole('button', { name: /Tirage indisponible/ }).click()
   await expect(page.locator('#page-0')).toHaveJSProperty('naturalWidth', 1536)
@@ -71,7 +71,7 @@ test('reprendre un exemple n’envoie rien et préserve les réglages enregistr�
     calls.push(route.request().url())
     return route.abort()
   })
-  await page.goto('/epreuves')
+  await page.goto('/')
   await page.evaluate(() => localStorage.setItem('imgc.params', '{"aspectRatio":"3:4"}'))
   await page.getByRole('button', { name: 'Huile' }).click()
   await page.getByLabel('Second modèle').selectOption('nano-banana-2.1')
@@ -87,7 +87,7 @@ test('reprendre un exemple n’envoie rien et préserve les réglages enregistr�
 test('sur mobile et sans animation, les deux pages restent lisibles', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/epreuves')
+  await page.goto('/')
   await page.getByRole('button', { name: 'Huile' }).click()
   const first = page.locator('#page-0')
   await expect(first).toHaveAttribute('alt', /Grenade militaire/)

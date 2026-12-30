@@ -10,8 +10,7 @@ const spaceGrotesk = Space_Grotesk({
 
 const jetbrainsMono = JetBrains_Mono({
   variable: '--font-jetbrains-mono',
-  // 800 : la rampe de luminance de la landing.
-  weight: ['400', '500', '800'],
+  weight: ['400', '500'],
   subsets: ['latin'],
 })
 
@@ -24,14 +23,14 @@ const unbounded = Unbounded({
 
 const title = 'Obskura'
 const description =
-  "Un prompt entre, une image sort. Génération d'images multi-modèles (Nano Banana 3, 2.1 et 2, GPT Image 2, 2.5 et 2.6), avec votre propre clé. Sans compte ni base de données : tout reste dans le navigateur."
+  "Le même prompt envoyé à huit modèles d'image (Nano Banana 3, 2.1 et 2, GPT Image 2, 2.5 et 2.6), côte à côte : image, réglages, coût. Open source, sans compte, avec vos propres clés."
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://obskura.netlify.app'),
   title: { default: title, template: '%s — Obskura' },
   description,
   applicationName: 'Obskura',
-  keywords: ["génération d'images", 'IA', 'nano-banana-3', 'nano-banana-2.1', 'nano-banana-2', 'gpt-image-2', 'gpt-image-2.5', 'gpt-image-2.6', 'prompt'],
+  keywords: ["comparateur de modèles d'image", "génération d'images", 'IA', 'open source', 'nano-banana-3', 'nano-banana-2.1', 'nano-banana-2', 'gpt-image-2', 'gpt-image-2.5', 'gpt-image-2.6', 'prompt'],
   openGraph: {
     type: 'website',
     locale: 'fr_FR',
@@ -51,8 +50,8 @@ export const viewport: Viewport = {
 
 /**
  * Pose le thème et la langue avant la première peinture : sans lui, un
- * utilisateur en clair verrait un éclair sombre à chaque chargement. La landing
- * reste sombre et en français : le script ne s'applique qu'à /app.
+ * utilisateur en clair verrait un éclair sombre à chaque chargement.
+ * La page d’accueil a son propre thème. Le script ne s’applique qu’à /app.
  */
 const PREFS_SCRIPT = `try{var l=location.pathname;if(l==='/app'||l.indexOf('/app/')===0){var p=JSON.parse(localStorage.getItem('imgc.prefs')||'{}');var d=document.documentElement;if(p.theme==='light')d.dataset.theme='light';if(p.lang==='en')d.lang='en'}}catch(e){}`
 

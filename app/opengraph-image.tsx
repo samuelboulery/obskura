@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og'
 import Mark from '@/components/atelier/Mark'
 
-export const alt = 'Obskura — atelier local de génération d’images'
+export const alt = 'Obskura — Un prompt. Huit visions. Comparateur de modèles d’image open source.'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -41,7 +41,7 @@ export default function OpengraphImage() {
         <div style={{ display: 'flex', gap: 16, fontSize: 26, color: SOFT }}>
           <div style={pill}>nano-banana-3 · 2.1 · 2</div>
           <div style={pill}>gpt-image-2 · 2.5 · 2.6</div>
-          <div style={pill}>sans compte</div>
+          <div style={pill}>open source · sans compte</div>
         </div>
       </div>
     ),

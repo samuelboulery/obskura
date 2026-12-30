@@ -1,35 +1,41 @@
-# Obskura
+<div align="center">
+  <img src="app/icon.svg" width="64" height="64" alt="">
+  <h1>Obskura</h1>
+  <p>An open-source workshop for generating images and comparing how AI models interpret the same prompt.</p>
+  <p>
+    <a href="https://obskura.netlify.app/">Landing page</a> ·
+    <a href="https://obskura.netlify.app/app">Open the workshop</a> ·
+    <a href="README.fr.md" lang="fr">Français</a>
+  </p>
+</div>
 
-[Browse the examples](https://obskura.netlify.app/) · [Open the workshop](https://obskura.netlify.app/app) · [Français](README.fr.md)
+![GPT Image 2 and Nano Banana 3 interpret the same French prompt differently. One paints a hand grenade beside a candle, the other a pomegranate.](docs/screenshots/comparison-en.webp)
 
-I made Obskura for fun. I wanted to give two AI image models the same prompt and see the results side by side. I still use it whenever I’m torn between tweaking a few words and switching models.
+## Local installation
 
-One of my favourite surprises came from this prompt in French.
-
-> Une bougie veille une grenade ouverte sur une nappe noire, peinte à l'huile en clair-obscur.
-
-![Obskura in dark mode. GPT Image 2 painted a hand grenade beside a candle. Nano Banana 3 painted a split pomegranate.](docs/screenshots/comparison-en.webp)
-
-In French, *grenade* can mean a pomegranate or a hand grenade. I meant the fruit.
-
-When I like an image, I can pull up its prompt and settings, use it as a reference or try four variations. When a setting seems to do nothing, I can check whether it even made it into the request.
-
-![Obskura in light mode. A vermilion print of a comet above a lighthouse sits beside its prompt, model settings and colour palette.](docs/screenshots/detail-en.webp)
-
-You can explore **[Les Épreuves](https://obskura.netlify.app/#livre)** without an API key. I’ve already run six prompts through eight models so you can compare the results.
-
-To generate your own images, you’ll need a Google or OpenAI API key. Obskura saves your key and session in your browser. Requests go through Obskura’s server to the provider, who bills you directly.
-
-<details>
-<summary>Run locally with Node.js 22 and pnpm 10</summary>
+Requires **Node.js 22** and **pnpm 10.12.1**.
 
 ```sh
 git clone https://github.com/samuelboulery/obskura.git
 cd obskura
-pnpm install
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost:3000/app](http://localhost:3000/app). You can enter your key in the workshop the first time you generate an image.
+Open [localhost:3000](http://localhost:3000) to browse the examples or [localhost:3000/app](http://localhost:3000/app) to start with a blank prompt. No `.env` file is required.
 
-</details>
+## Compare two models
+
+The landing page shows six prompts rendered by eight models. You can compare all 48 images without an API key.
+
+1. In the workshop, open **Keys** and add a [Google AI Studio](https://aistudio.google.com/apikey) key for Nano Banana or an [OpenAI](https://platform.openai.com/api-keys) key for GPT Image. Add both to compare providers.
+2. In the model menu, choose the first model and check **in parallel** next to the second.
+3. Enter a prompt and click **Generate**. The two images appear side by side. Select either image to view its settings, use it as a reference or generate four variations.
+
+Obskura stores your keys and session in your browser. Each generation request goes through the Obskura server with the selected provider’s API key. The provider bills you directly.
+
+![A woodblock print of a comet above a lighthouse, with its prompt, model settings and colour palette.](docs/screenshots/detail-en.webp)
+
+## License
+
+[MIT](LICENSE) © 2026 Samuel Boulery

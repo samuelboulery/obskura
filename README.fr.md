@@ -1,35 +1,41 @@
-# Obskura
+<div align="center">
+  <img src="app/icon.svg" width="64" height="64" alt="">
+  <h1>Obskura</h1>
+  <p>Un atelier open source pour générer des images par IA et comparer plusieurs modèles avec un même prompt.</p>
+  <p>
+    <a href="https://obskura.netlify.app/">Landing page</a> ·
+    <a href="https://obskura.netlify.app/app">Ouvrir l’atelier</a> ·
+    <a href="README.md" lang="en">English</a>
+  </p>
+</div>
 
-[Voir les exemples](https://obskura.netlify.app/) · [Ouvrir l’atelier](https://obskura.netlify.app/app) · [English](README.md)
+![Pour le même prompt, GPT Image 2 peint une grenade militaire près d’une bougie et Nano Banana 3 une grenade aux grains rouges.](docs/screenshots/comparison-fr.webp)
 
-J’ai bricolé Obskura pour le plaisir. Je voulais envoyer le même prompt à deux modèles de génération d’images et voir les résultats côte à côte. Depuis, je m’en sers souvent quand j’hésite entre changer un mot et changer de modèle.
+## Installation locale
 
-Un de mes essais préférés tient en une phrase.
-
-> Une bougie veille une grenade ouverte sur une nappe noire, peinte à l'huile en clair-obscur.
-
-![L’atelier en thème sombre. À côté de la bougie, GPT Image 2 a peint une grenade militaire et Nano Banana 3 une grenade aux grains rouges.](docs/screenshots/comparison-fr.webp)
-
-Je pensais au fruit.
-
-Quand une image me plaît, je retrouve son prompt et ses réglages en un clic. Je peux m’en servir comme référence ou lancer quatre variantes. Et si j’ai un doute sur un réglage, je peux vérifier dans la requête si le modèle le reçoit.
-
-![Une estampe vermillon montre une comète au-dessus d’un phare. Dans l’atelier en thème clair, la fiche affiche le prompt, les réglages et la palette de couleurs.](docs/screenshots/detail-fr.webp)
-
-Pour explorer **[Les Épreuves](https://obskura.netlify.app/#livre)**, vous n’avez pas besoin de clé API. J’ai déjà soumis six prompts à huit modèles pour que vous puissiez comparer les résultats.
-
-Pour créer vos propres images, il vous faudra une clé API Google ou OpenAI. Obskura conserve votre clé et votre session dans votre navigateur. Les requêtes passent par le serveur d’Obskura et le fournisseur vous facture directement les images.
-
-<details>
-<summary>Lancer le projet en local avec Node.js 22 et pnpm 10</summary>
+Utilisez **Node.js 22** et **pnpm 10.12.1**.
 
 ```sh
 git clone https://github.com/samuelboulery/obskura.git
 cd obskura
-pnpm install
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Ouvrez [localhost:3000/app](http://localhost:3000/app). Vous pouvez saisir votre clé dans l’atelier à la première génération.
+Ouvrez [localhost:3000](http://localhost:3000) pour parcourir les exemples ou [localhost:3000/app](http://localhost:3000/app) pour accéder directement à l’atelier. Aucun fichier `.env` n’est nécessaire.
 
-</details>
+## Comparer deux modèles
+
+La landing page présente six prompts illustrés par huit modèles. Vous pouvez comparer les 48 images sans clé API.
+
+1. Dans l’atelier, ouvrez **Clés** et ajoutez une clé [Google AI Studio](https://aistudio.google.com/apikey) pour Nano Banana ou [OpenAI](https://platform.openai.com/api-keys) pour GPT Image. Pour comparer les deux fournisseurs, ajoutez les deux clés.
+2. Dans le menu des modèles, choisissez le premier modèle, puis cochez **en parallèle** à côté du second.
+3. Saisissez un prompt et cliquez sur **Générer**. Les deux images s’affichent côte à côte. Sélectionnez une image pour retrouver ses réglages, l’utiliser comme référence ou lancer quatre variantes.
+
+Obskura conserve vos clés et votre session dans votre navigateur. Chaque requête de génération passe par le serveur d’Obskura avec la clé du fournisseur choisi. Celui-ci vous facture directement les images.
+
+![Une estampe représentant une comète au-dessus d’un phare, accompagnée du prompt, des réglages et de la palette de couleurs.](docs/screenshots/detail-fr.webp)
+
+## Licence
+
+[MIT](LICENSE) © 2026 Samuel Boulery

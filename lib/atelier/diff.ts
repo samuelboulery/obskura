@@ -1,4 +1,4 @@
-import { ALL_PARAMS, PARAM_LABELS, type PayloadParam } from '@/lib/adapters/capabilities'
+import { ALL_PARAMS, PARAM_LABELS, supports, type PayloadParam } from '@/lib/adapters/capabilities'
 import type { GalleryItem, GenerationParams } from '@/lib/types'
 
 export type DiffKind = 'same' | 'added' | 'removed'
@@ -100,8 +100,8 @@ export interface PairDelta {
 }
 
 /**
- * Écarts entre deux images comparées. La graine est celle réellement envoyée
- * (`item.seed`), pas le réglage : deux tirages aléatoires diffèrent aussi.
+ * Une graine est tirée localement pour chaque image. Elle n’est comparable
+ * que si les deux modèles l’ont reçue.
  */
 export function pairDifferences(a: GalleryItem, b: GalleryItem): { deltas: PairDelta[]; same: number } {
   const value = (item: GalleryItem, key: PairKey): string => {
@@ -110,7 +110,9 @@ export function pairDifferences(a: GalleryItem, b: GalleryItem): { deltas: PairD
     if (key === 'seed') return item.seed === null ? '—' : String(item.seed)
     return show(item.params[key])
   }
-  const keys: PairKey[] = ['model', 'prompt', ...COMPARED]
+  const compareSeeds = supports(a.adapterId, 'seed') && supports(b.adapterId, 'seed')
+  const params = compareSeeds ? COMPARED : COMPARED.filter(key => key !== 'seed')
+  const keys: PairKey[] = ['model', 'prompt', ...params]
   const deltas = keys
     .map((key) => ({ key, left: value(a, key), right: value(b, key) }))
     .filter((delta) => delta.left !== delta.right)

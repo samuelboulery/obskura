@@ -105,4 +105,13 @@ describe('pairDifferences', () => {
     const right = { ...item('b', null, 't'), seed: 2 }
     expect(pairDifferences(left, right).deltas).toEqual([{ key: 'seed', left: '1', right: '2' }])
   })
+
+  test.each(['nano-banana-3', 'nano-banana-2'] as const)(
+    'ne compare pas les graines si GPT Image 2 ignore la sienne face à %s',
+    adapterId => {
+      const left = { ...item('a', null, 't'), adapterId: 'gpt-image-2' as const, seed: 1 }
+      const right = { ...item('b', null, 't'), adapterId, seed: 2 }
+      expect(pairDifferences(left, right).deltas).toEqual([{ key: 'model', left: 'gpt-image-2', right: adapterId }])
+    }
+  )
 })

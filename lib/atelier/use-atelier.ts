@@ -82,14 +82,23 @@ interface RunResult {
  * Tout vit dans le navigateur ; les seuls allers-retours serveur sont
  * `/api/generate` et `/api/enrich`, qui portent la clé de l'utilisateur.
  */
-export function useAtelier() {
-  const [state, dispatch] = useReducer(atelierReducer, initialAtelierState)
-  const [prompt, setPrompt] = useState('')
+export function useAtelier(example?: { prompt: string; adapterId: AdapterId; parallelId: AdapterId } | null) {
+  const [items, setItems] = useState<GalleryItem[]>(() => readJson<GalleryItem[]>(STORAGE_KEYS.session, []))
+  const [state, dispatch] = useReducer(atelierReducer, {
+    ...initialAtelierState,
+    adapterId: example?.adapterId ?? initialAtelierState.adapterId,
+    parallelId: example?.parallelId ?? null,
+    focusId: items[0]?.id ?? null,
+  })
+  const [prompt, setPrompt] = useState(example?.prompt ?? '')
   const [negative, setNegative] = useState('')
   const [promptSuffix, setPromptSuffix] = useState('')
-  const [params, setParams] = useState<GenerationParams>(() => normalizeParams(readJson<unknown>(STORAGE_KEYS.params, null)))
+  // L’exemple démarre en 16:9, sans reprendre les options privées de la session.
+  const [exampleParams] = useState<GenerationParams | null>(() =>
+    example ? { ...DEFAULT_PARAMS, aspectRatio: '16:9', language: 'fr' } : null)
+  const [params, setParams] = useState<GenerationParams>(() =>
+    exampleParams ?? normalizeParams(readJson<unknown>(STORAGE_KEYS.params, null)))
   const [recipe, setRecipe] = useState<RecipeState>(DEFAULT_RECIPE_STATE)
-  const [items, setItems] = useState<GalleryItem[]>(() => readJson<GalleryItem[]>(STORAGE_KEYS.session, []))
   const [pending, setPending] = useState<PendingTile[]>([])
   const [failures, setFailures] = useState<FailedRun[]>([])
   const [recipes, setRecipes] = useState<Recipe[]>(() => readJson<Recipe[]>(STORAGE_KEYS.recipes, []))
@@ -122,14 +131,10 @@ export function useAtelier() {
 
   const activeRecipe = recipes.find((entry) => entry.id === activeRecipeId) ?? null
 
-  // La scène reprend sur la dernière image plutôt que sur l'accueil.
   useEffect(() => {
-    if (items[0]) dispatch({ type: 'arrived', ids: [items[0].id] })
-  }, [])
-
-  useEffect(() => {
-    if (hydrated) writeJson(STORAGE_KEYS.params, params)
-  }, [params, hydrated])
+    // Ouvrir un exemple ne remplace pas les préférences enregistrées.
+    if (hydrated && params !== exampleParams) writeJson(STORAGE_KEYS.params, params)
+  }, [params, hydrated, exampleParams])
 
   useEffect(() => {
     if (!hydrated) return

@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Composer from '@/components/atelier/Composer'
 import Strip from '@/components/atelier/Strip'
 import TopBar from '@/components/atelier/TopBar'
@@ -20,18 +21,25 @@ import { useShortcuts } from '@/components/atelier/use-shortcuts'
 import { resolveSelection } from '@/lib/atelier/session-view'
 import { useAtelier, type Atelier } from '@/lib/atelier/use-atelier'
 import { I18nProvider, useT } from '@/lib/i18n'
+import { readExample } from '@/lib/landing/example'
 
 function subscribeNever() {
   return () => {}
 }
 
 export default function Home() {
-  const atelier = useAtelier()
+  return <Suspense fallback={null}><ClientAtelier /></Suspense>
+}
+
+function ClientAtelier() {
+  const search = useSearchParams()
+  const [example] = useState(() => readExample(search.toString()))
+  const atelier = useAtelier(example)
   const { prefs } = atelier
   const isClient = useSyncExternalStore(subscribeNever, () => true, () => false)
 
   // Le script de layout.tsx a posé thème et langue avant la première peinture.
-  // Au départ de l'app, la landing retrouve son thème sombre et sa langue.
+  // Au départ de l’app, restaurer les valeurs par défaut du document.
   useEffect(() => {
     document.documentElement.dataset.theme = prefs.theme
     document.documentElement.lang = prefs.lang
@@ -84,6 +92,7 @@ function Workspace({ atelier }: { atelier: Atelier }) {
 
       <div className="relative grid min-h-0 flex-1 grid-cols-[88px_minmax(0,1fr)_288px] gap-4 p-4 max-[1100px]:grid-cols-[88px_minmax(0,1fr)] max-sm:grid-cols-1 max-sm:grid-rows-[auto_minmax(0,1fr)] max-sm:gap-2 max-sm:p-2">
         <Strip
+          key={atelier.items.length || atelier.failures.length ? 'session' : 'empty'}
           items={atelier.items}
           failures={atelier.failures}
           pending={atelier.pending}

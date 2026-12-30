@@ -10,13 +10,13 @@ Interface multi-API pour la génération d'images, marque **Obskura** (suite ave
 app/
   layout.tsx                  ← Space Grotesk · JetBrains Mono · Unbounded (next/font), script anti-flash thème/langue
   globals.css                 ← jetons papier/encre (@theme inline, sombre par défaut, [data-theme='light'])
-  page.tsx                    ← landing (`/`), rendu serveur, sombre et en français, données structurées
+  page.tsx                    ← accueil Les Épreuves (`/`), rendu serveur en français, données structurées
+  epreuves/page.tsx           ← redirection permanente de l’ancien aperçu vers `/`
   robots.ts · sitemap.ts      ← seule la landing s'indexe
   app/page.tsx                ← l'app (`/app`) : TopBar · Strip · Stage + Composer · inspecteur · surcouches
   api/generate/route.ts       ← proxy image, renvoie un tableau d'images
   api/enrich/route.ts         ← enrichissement de prompt, clé de l'utilisateur
-components/landing-v2/        ← LandingV2 (serveur) · Story · Compare · RequestSection · KeyLinks · v2.css
-components/landing/           ← JsonView · landing.css (socle repris par la landing)
+components/epreuves/          ← Proofs · PrintFan · Comparison · Book · Viewer · Workshop · CSS Modules
 components/atelier/
   TopBar · Strip · Composer · Mark · ui (Button, IconButton, Kbd, Segmented, Toggle, Section, Field, KeyValue, Shot)
   commands.ts                 ← actions de la palette ⌘K
@@ -37,8 +37,8 @@ lib/
     reducer.ts                ← état d'interface : modèle(s), sélection, surcouche, carte de clé
     session-view.ts undo.ts error-kind.ts storage.ts params.ts recipes.ts export.ts diff.ts cost.ts
     palette.ts image-file.ts thumbnail.ts session-store.ts use-now.ts
-  i18n/                       ← fr.ts (référence, `Dict`) · en.ts · useT() · landing-v2-fr.ts et landing-fr.ts (textes de la landing)
-  landing/                    ← corps réels via buildPayload (serveur), écarts entre modèles (v2.ts), mur WebGL2 de glyphes (wall-gl.ts)
+  i18n/                       ← fr.ts (référence, `Dict`) · en.ts · useT() · proofs-fr.ts (textes de l’accueil)
+  landing/                    ← corps réels via buildPayload (serveur), écarts entre modèles (v2.ts), séries (proofs.ts) et lien vers l’atelier (example.ts)
 ```
 
 **Tech stack :** Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS 4 (config CSS-first) · Phosphor Icons (variantes `XxxIcon`, import `/dist/ssr`) · Vitest + Playwright.

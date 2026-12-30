@@ -11,7 +11,7 @@ import {
 } from '@phosphor-icons/react/dist/ssr'
 import { useState, type ReactNode } from 'react'
 import { Button, IconButton, KeyValue, Kbd, Section } from '@/components/atelier/ui'
-import { MODELS } from '@/lib/adapters/capabilities'
+import { MODELS, supports } from '@/lib/adapters/capabilities'
 import { downloadImage } from '@/lib/atelier/export'
 import { toImageState } from '@/lib/atelier/image-file'
 import { hasFullImage } from '@/lib/atelier/session-store'
@@ -108,8 +108,8 @@ export default function ImageInspector({ item, atelier }: { item: GalleryItem; a
                 value={resolution}
               />
             )}
-            <KeyValue label={t.image.seed} value={item.seed ?? t.common.random} />
-            <KeyValue label={t.image.time} value={`${(item.latencyMs / 1000).toFixed(1)} s`} />
+            {supports(item.adapterId, 'seed') && <KeyValue label={t.image.seed} value={item.seed ?? t.common.random} />}
+            {item.latencyMs > 0 && <KeyValue label={t.image.time} value={`${(item.latencyMs / 1000).toFixed(1)} s`} />}
             <KeyValue label={t.image.cost} value={t.eur(item.costEur)} />
             <KeyValue
               label={t.image.created}

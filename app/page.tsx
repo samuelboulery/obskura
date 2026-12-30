@@ -1,8 +1,12 @@
-import type { Metadata } from 'next'
-import LandingV2 from '@/components/landing-v2/LandingV2'
-import { landingV2Fr as t } from '@/lib/i18n/landing-v2-fr'
-import '@/components/landing/landing.css'
-import '@/components/landing-v2/v2.css'
+import type { Metadata, Viewport } from 'next'
+import localFont from 'next/font/local'
+import Proofs from '@/components/epreuves/Proofs'
+import { proofsFr as t } from '@/lib/i18n/proofs-fr'
+import { wallCases } from '@/lib/landing/v2'
+
+const serif = localFont({ src: './epreuves/instrument-serif.ttf', variable: '--proof-serif', display: 'swap' })
+
+export const viewport: Viewport = { themeColor: '#f0efec', colorScheme: 'light' }
 
 export const metadata: Metadata = {
   title: { absolute: t.meta.title },
@@ -39,10 +43,11 @@ const JSON_LD = JSON.stringify({
 }).replace(/</g, '\\u003c')
 
 export default function Home() {
+  const cases = wallCases().map(({ slug, prompt, rows, payloads }) => ({ slug, prompt, rows, payloads }))
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON_LD }} />
-      <LandingV2 />
+      <div className={serif.variable}><Proofs cases={cases} /></div>
     </>
   )
 }

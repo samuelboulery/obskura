@@ -1,68 +1,54 @@
 import { expect, test } from '@playwright/test'
 
-test.describe('landing', () => {
-  test('un seul titre, huit images, données structurées', async ({ page }) => {
+test.describe('accueil Les Épreuves', () => {
+  test('une seule page indexable, avec huit tirages et les données structurées rendues sur le serveur', async ({ browser }) => {
+    const page = await browser.newPage({ javaScriptEnabled: false })
     await page.goto('/')
     await expect(page.locator('h1')).toHaveCount(1)
-    await expect(page.locator('h1')).toHaveText('Un prompt. Huit regards.')
-    await expect(page.locator('.wall .frame')).toHaveCount(8)
+    await expect(page.locator('h1')).toHaveText(/Un prompt\.\s*Huit visions\./)
+    await expect(page.locator('header img')).toHaveCount(8)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://obskura.netlify.app')
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow')
     const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}')
     expect(ld['@type']).toBe('SoftwareApplication')
+    expect(ld.description).toBe(await page.locator('meta[name="description"]').getAttribute('content'))
+    await page.close()
   })
 
-  test('cocher deux images remplit la comparaison', async ({ page }) => {
-    await page.goto('/')
-    await page.locator('.wall .frame').nth(3).click()
-    await page.locator('.wall .frame').nth(1).click()
-    await expect(page.locator('.wall .frame[aria-pressed="true"]')).toHaveCount(2)
-    await expect(page.locator('#comparer select').first()).toHaveValue('gpt-image-2')
-    await expect(page.locator('#comparer select').last()).toHaveValue('nano-banana-2.1')
+  test('l’ancien lien de validation redirige définitivement vers la racine', async ({ request }) => {
+    const response = await request.get('/epreuves', { maxRedirects: 0 })
+    expect(response.status()).toBe(308)
+    expect(response.headers().location).toBe('/')
   })
 
-  test('changer de prompt change les huit images', async ({ page }) => {
+  test('choisir un modèle actualise la requête et omet les paramètres ignorés', async ({ page }) => {
     await page.goto('/')
-    await page.locator('.pick').nth(2).click()
-    await expect(page.locator('.wall img').first()).toHaveAttribute('src', /bougie-nano-banana-3/)
+    await page.getByLabel('Premier modèle').selectOption('gpt-image-2.6-sunburst')
+    await page.getByText('Voir les deux requêtes').click()
+    const body = page.locator('pre').first()
+    await expect(body).toContainText('gpt-image-2.6-sunburst')
+    await expect(body).toContainText('"size": "1536x864"')
+    await expect(body).not.toContainText('"seed"')
   })
 
-  test('changer de modèle retire les réglages ignorés', async ({ page }) => {
+  test('les flèches du clavier changent le tirage actif et la série', async ({ page }) => {
     await page.goto('/')
-    const section = page.locator('#requete')
-    await section.locator('label.model', { hasText: 'gpt-image-2.6-sunburst' }).click()
-    await expect(section.locator('pre.json')).toContainText('"size": "1536x864"')
-    await expect(section.locator('pre.json')).not.toContainText('"seed"')
-    await expect(section.locator('.ignored-list')).toContainText('seed')
+    await page.getByRole('button', { name: /Agrandir le tirage/ }).press('ArrowRight')
+    await expect(page.getByLabel('Premier modèle')).toHaveValue('nano-banana-3')
+    await page.getByRole('button', { name: 'Estampe', exact: true }).press('ArrowRight')
+    await expect(page.getByRole('button', { name: 'Huile' })).toBeFocused()
+    await expect(page.locator('header img[src*="bougie"]')).toHaveCount(8)
   })
 
-  test('le curseur de comparaison répond au clavier', async ({ page }) => {
+  test('ouvrir directement l’atelier ne préremplit pas le prompt', async ({ page }) => {
     await page.goto('/')
-    await page.locator('#comparer .seg label').nth(1).click()
-    const slider = page.locator('#comparer input[type=range]')
-    await slider.focus()
-    await page.keyboard.press('ArrowRight')
-    await expect(slider).toHaveValue('51')
-  })
-
-  test("« Ouvrir l'app » mène à l'app", async ({ page }) => {
-    await page.goto('/')
-    await page.getByRole('banner').getByRole('link', { name: "Ouvrir l'app" }).click()
+    await page.getByRole('banner').getByRole('link', { name: 'Ouvrir l’atelier' }).click()
     await expect(page).toHaveURL(/\/app$/)
-    await expect(page.locator('textarea')).toBeVisible()
+    await expect(page.getByLabel('Prompt', { exact: true })).toHaveValue('')
   })
 
   test('robots et sitemap répondent', async ({ request }) => {
     expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap: https://obskura.netlify.app/sitemap.xml')
     expect(await (await request.get('/sitemap.xml')).text()).toContain('<loc>https://obskura.netlify.app/</loc>')
-  })
-})
-
-test.describe('mouvement réduit', () => {
-  test.use({ contextOptions: { reducedMotion: 'reduce' } })
-
-  test('pas de WebGL : les huit images sont visibles telles quelles', async ({ page }) => {
-    await page.goto('/')
-    await expect(page.locator('.wall-wrap')).toHaveAttribute('data-gl', 'false')
-    await expect(page.locator('.shot[data-ready="true"]')).toHaveCount(8)
-    await expect(page.locator('.wall img').first()).toBeVisible()
   })
 })

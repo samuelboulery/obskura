@@ -67,10 +67,9 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} ${unbounded.variable} h-full antialiased`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
-      </head>
       <body className="h-full">
+        {/* Avant le contenu, hors du head que Netlify modifie après le rendu serveur. */}
+        <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
         {children}
         <script
           async
